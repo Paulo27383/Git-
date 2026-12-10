@@ -87,7 +87,7 @@ workflows:
               "keystore/release_user=" + json.dumps(alias),
               "keystore/release_password=" + json.dumps(password),
           ]
-          Path("export_presets.cfg").write_text("\\n".join(lines) + "\\n", encoding="utf-8")
+          Path("export_presets.cfg").write_text("\n".join(lines) + "\n", encoding="utf-8")
           PY
       - name: Import project and run campaign tests
         script: |
