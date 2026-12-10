@@ -48,7 +48,7 @@ func _process(delta: float) -> void:
 		if beat_phase >= 0.24:
 			beat_phase = 0.0
 			melody_step = (melody_step + 1) % NOTES.size()
-		var note := NOTES[melody_step]
+		var note: float = float(NOTES[melody_step])
 		var melody := sin(phase * TAU) * 0.025
 		var bass := sin(phase * TAU * 0.5) * 0.012
 		phase = fposmod(phase + note / sample_rate, 1.0)
