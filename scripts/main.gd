@@ -33,6 +33,7 @@ var remote_player_position := Vector2(230, FLOOR_Y - PLAYER_RADIUS)
 var remote_player_velocity := Vector2.ZERO
 var remote_facing := -1.0
 var remote_health := 100
+var remote_lives := 3
 var remote_input: Dictionary = {}
 var remote_jump_latched := false
 var remote_fire_timer := 0.0
@@ -190,6 +191,7 @@ func _network_tick(delta: float) -> void:
 				"guest_facing": remote_facing,
 				"host_health": health,
 				"guest_health": remote_health,
+				"guest_lives": remote_lives,
 				"enemies": enemies,
 				"projectiles": projectiles,
 				"score": score
@@ -199,9 +201,9 @@ func _network_tick(delta: float) -> void:
 			"left": _action("left"),
 			"right": _action("right"),
 			"jump": _action("jump"),
-			"jump_just": _just_action("jump"),
+			"jump": _action("jump"),
 			"fire": _action("fire"),
-			"dodge": _just_action("dodge")
+			"dodge": _action("dodge")
 		})
 
 func _update_remote_player(delta: float) -> void:
@@ -209,8 +211,10 @@ func _update_remote_player(delta: float) -> void:
 	if direction != 0.0:
 		remote_facing = signf(direction)
 	remote_player_velocity.x = direction * 330.0
-	if bool(remote_input.get("jump_just", false)) and remote_player_position.y >= FLOOR_Y - PLAYER_RADIUS - 0.1:
+	var jump_down := bool(remote_input.get("jump", false))
+	if jump_down and not remote_jump_latched and remote_player_position.y >= FLOOR_Y - PLAYER_RADIUS - 0.1:
 		remote_player_velocity.y = -610.0
+	remote_jump_latched = jump_down
 	if remote_player_position.y < FLOOR_Y - PLAYER_RADIUS:
 		remote_player_velocity.y += 1500.0 * delta
 	remote_player_position += remote_player_velocity * delta
@@ -238,6 +242,7 @@ func _on_host_snapshot_received(snapshot: Dictionary) -> void:
 	remote_facing = float(snapshot.get("host_facing", remote_facing))
 	health = int(snapshot.get("guest_health", health))
 	remote_health = int(snapshot.get("host_health", remote_health))
+	remote_lives = int(snapshot.get("guest_lives", remote_lives))
 	enemies = snapshot.get("enemies", enemies)
 	projectiles = snapshot.get("projectiles", projectiles)
 	score = int(snapshot.get("score", score))
@@ -384,13 +389,18 @@ func _update_enemies(delta: float) -> void:
 			foe.poison_tick = 0.7
 		foe.phase += delta * 2.0
 		var foe_pos: Vector2 = foe["pos"]
-		var dx: float = player.x - foe_pos.x
+		var targets_remote := local_multiplayer.connected and local_multiplayer.is_host and foe_pos.distance_to(remote_player_position) < foe_pos.distance_to(player)
+		var target_position: Vector2 = remote_player_position if targets_remote else player
+		var dx: float = target_position.x - foe_pos.x
 		if absf(dx) > (105.0 if foe.boss else 62.0):
 			foe.pos.x += signf(dx) * float(foe.speed) * delta
 		else:
 			foe.attack = float(foe.attack) - delta
 			if foe.attack <= 0.0:
-				_take_damage(20 if foe.boss else 10)
+				if targets_remote:
+					_take_remote_damage(20 if foe.boss else 10)
+				else:
+					_take_damage(20 if foe.boss else 10)
 				foe.attack = 0.82 if foe.boss else 1.15
 
 	for i in range(enemies.size() - 1, -1, -1):
@@ -435,6 +445,20 @@ func _take_damage(amount: int) -> void:
 			invulnerable = 2.0
 		else:
 			failed = true
+
+func _take_remote_damage(amount: int) -> void:
+	if remote_health <= 0:
+		return
+	remote_health -= amount
+	if remote_health <= 0:
+		remote_lives -= 1
+		if remote_lives > 0:
+			remote_health = 100
+			remote_player_position = Vector2(maxf(150.0, floorf(remote_player_position.x / 520.0) * 520.0), FLOOR_Y - PLAYER_RADIUS)
+			remote_player_velocity = Vector2.ZERO
+		else:
+			remote_health = 0
+			remote_input.clear()
 
 func _on_code_activated(code_id: String, _label: String) -> void:
 	match code_id:
