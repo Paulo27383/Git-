@@ -9,6 +9,7 @@ const ComboScript = preload("res://scripts/combo_codes.gd")
 const WalletScript = preload("res://scripts/infinite_wallet.gd")
 const AudioScript = preload("res://scripts/procedural_audio.gd")
 const LocalMultiplayerScript = preload("res://scripts/local_multiplayer.gd")
+const MultiplayerMenuScript = preload("res://scripts/multiplayer_menu.gd")
 const HERO_TEXTURE: Texture2D = preload("res://assets/hero.svg")
 const ENEMY_TEXTURE: Texture2D = preload("res://assets/enemy.svg")
 const BOSS_TEXTURE: Texture2D = preload("res://assets/boss.svg")
@@ -27,6 +28,15 @@ var combos: Node
 var wallet: Node
 var audio_system: Node
 var local_multiplayer: Node
+var multiplayer_menu: CanvasLayer
+var remote_player_position := Vector2(230, FLOOR_Y - PLAYER_RADIUS)
+var remote_player_velocity := Vector2.ZERO
+var remote_facing := -1.0
+var remote_health := 100
+var remote_input: Dictionary = {}
+var remote_jump_latched := false
+var remote_fire_timer := 0.0
+var network_snapshot_timer := 0.0
 
 var level_number := 1
 var level_data: Dictionary = {}
@@ -67,10 +77,14 @@ func _ready() -> void:
 	wallet = WalletScript.new()
 	audio_system = AudioScript.new()
 	local_multiplayer = LocalMultiplayerScript.new()
-	for node in [save_game, mission, weapons, lives, combos, wallet, audio_system, local_multiplayer]:
+	multiplayer_menu = MultiplayerMenuScript.new()
+	multiplayer_menu.configure(local_multiplayer)
+	for node in [save_game, mission, weapons, lives, combos, wallet, audio_system, local_multiplayer, multiplayer_menu]:
 		add_child(node)
 	combos.code_activated.connect(_on_code_activated)
 	mission.mission_completed.connect(_on_mission_completed)
+	local_multiplayer.guest_input_received.connect(_on_guest_input_received)
+	local_multiplayer.host_snapshot_received.connect(_on_host_snapshot_received)
 	randomize()
 	for i in range(90):
 		stars.append(Vector2(randf_range(0, 1280), randf_range(35, 410)))
@@ -140,6 +154,7 @@ func _process(delta: float) -> void:
 	if completed or failed:
 		queue_redraw()
 		return
+	_network_tick(delta)
 	invulnerable = maxf(0.0, invulnerable - delta)
 	power_timer = maxf(0.0, power_timer - delta)
 	speed_timer = maxf(0.0, speed_timer - delta)
@@ -158,6 +173,74 @@ func _process(delta: float) -> void:
 			_finish_level()
 	camera_x = clampf(player.x - 420.0, 0.0, WORLD_WIDTH - VIEW.x)
 	queue_redraw()
+
+func _network_tick(delta: float) -> void:
+	if not local_multiplayer.connected:
+		return
+	if local_multiplayer.is_host:
+		_update_remote_player(delta)
+		network_snapshot_timer -= delta
+		if network_snapshot_timer <= 0.0:
+			network_snapshot_timer = 0.05
+			local_multiplayer.send_host_snapshot({
+				"level": level_number,
+				"host_pos": player,
+				"guest_pos": remote_player_position,
+				"host_facing": facing,
+				"guest_facing": remote_facing,
+				"host_health": health,
+				"guest_health": remote_health,
+				"enemies": enemies,
+				"projectiles": projectiles,
+				"score": score
+			})
+	else:
+		local_multiplayer.send_guest_input({
+			"left": _action("left"),
+			"right": _action("right"),
+			"jump": _action("jump"),
+			"jump_just": _just_action("jump"),
+			"fire": _action("fire"),
+			"dodge": _just_action("dodge")
+		})
+
+func _update_remote_player(delta: float) -> void:
+	var direction := float(int(bool(remote_input.get("right", false))) - int(bool(remote_input.get("left", false))))
+	if direction != 0.0:
+		remote_facing = signf(direction)
+	remote_player_velocity.x = direction * 330.0
+	if bool(remote_input.get("jump_just", false)) and remote_player_position.y >= FLOOR_Y - PLAYER_RADIUS - 0.1:
+		remote_player_velocity.y = -610.0
+	if remote_player_position.y < FLOOR_Y - PLAYER_RADIUS:
+		remote_player_velocity.y += 1500.0 * delta
+	remote_player_position += remote_player_velocity * delta
+	remote_player_position.x = clampf(remote_player_position.x, 45.0, WORLD_WIDTH - 45.0)
+	if remote_player_position.y >= FLOOR_Y - PLAYER_RADIUS:
+		remote_player_position.y = FLOOR_Y - PLAYER_RADIUS
+		remote_player_velocity.y = 0.0
+	if bool(remote_input.get("dodge", false)):
+		remote_player_position.x = clampf(remote_player_position.x + remote_facing * 130.0, 45.0, WORLD_WIDTH - 45.0)
+	remote_fire_timer = maxf(0.0, remote_fire_timer - delta)
+	if bool(remote_input.get("fire", false)) and remote_fire_timer <= 0.0:
+		for shot in weapons.fire(remote_player_position + Vector2(remote_facing * 35.0, -9.0), Vector2(remote_facing, 0)):
+			projectiles.append(shot)
+		remote_fire_timer = 0.22
+
+func _on_guest_input_received(input_state: Dictionary) -> void:
+	remote_input = input_state
+
+func _on_host_snapshot_received(snapshot: Dictionary) -> void:
+	if int(snapshot.get("level", level_number)) != level_number:
+		return
+	player = snapshot.get("guest_pos", player)
+	remote_player_position = snapshot.get("host_pos", remote_player_position)
+	facing = float(snapshot.get("guest_facing", facing))
+	remote_facing = float(snapshot.get("host_facing", remote_facing))
+	health = int(snapshot.get("guest_health", health))
+	remote_health = int(snapshot.get("host_health", remote_health))
+	enemies = snapshot.get("enemies", enemies)
+	projectiles = snapshot.get("projectiles", projectiles)
+	score = int(snapshot.get("score", score))
 
 func _update_player(delta: float) -> void:
 	var direction := 0.0
@@ -400,6 +483,8 @@ func _input(event: InputEvent) -> void:
 			if event.pressed:
 				keys_down["just_" + str(map[event.keycode])] = true
 		if event.pressed and not event.echo:
+			if event.keycode == KEY_M and is_instance_valid(multiplayer_menu):
+				multiplayer_menu.visible = not multiplayer_menu.visible
 			if event.keycode == KEY_UP: combos.register_input("UP")
 			elif event.keycode == KEY_DOWN: combos.register_input("DOWN")
 			if event.keycode == KEY_R and (completed or failed):
@@ -410,6 +495,9 @@ func _input(event: InputEvent) -> void:
 				_start_level()
 	elif event is InputEventScreenTouch:
 		mobile_controls = true
+		if event.pressed and event.position.x >= 1080 and event.position.y <= 155:
+			multiplayer_menu.visible = not multiplayer_menu.visible
+			return
 		if event.pressed:
 			touch_points[event.index] = _touch_action(event.position)
 		else:
@@ -435,6 +523,8 @@ func _draw() -> void:
 	_draw_enemies()
 	_draw_projectiles()
 	_draw_player()
+	if local_multiplayer.connected:
+		_draw_remote_player()
 	_draw_particles()
 	_draw_hud()
 	if completed or failed:
@@ -530,6 +620,14 @@ func _draw_player() -> void:
 	if armor > 0:
 		draw_arc(p,42,0,TAU,48,Color("#6de1ed"),3)
 
+func _draw_remote_player() -> void:
+	var p := remote_player_position - Vector2(camera_x, 0)
+	_draw_ellipse(p + Vector2(0, 29), Vector2(25, 7), Color(0, 0, 0, 0.34))
+	draw_set_transform(p, 0.0, Vector2(remote_facing * 0.58, 0.58))
+	draw_texture(HERO_TEXTURE, Vector2(-64, -64), Color("#79d8ff"))
+	draw_set_transform(Vector2.ZERO)
+	draw_string(ThemeDB.fallback_font, p + Vector2(-30, -52), "P2", HORIZONTAL_ALIGNMENT_CENTER, 60, 16, Color("#79d8ff"))
+
 func _draw_particles() -> void:
 	for particle in particles:
 		var alpha := clampf(float(particle.life)/float(particle.max),0,1)
@@ -553,6 +651,8 @@ func _draw_hud() -> void:
 	draw_rect(Rect2(22,158,1234,50),Color(0.035,0.07,0.11,0.74))
 	draw_string(ThemeDB.fallback_font,Vector2(40,190),str(level_data.get("mission","MISSÃO")),HORIZONTAL_ALIGNMENT_LEFT,-1,18,Color("#f4f2e9"))
 	draw_string(ThemeDB.fallback_font,Vector2(850,190),"OBJETIVO  %s" % str(level_data.get("objective","Avança")),HORIZONTAL_ALIGNMENT_LEFT,-1,15,Color("#c4d7e0"))
+	draw_rect(Rect2(1080,110,176,38),Color("#142a3a"))
+	draw_string(ThemeDB.fallback_font,Vector2(1090,136),"M: MULTIJOGADOR",HORIZONTAL_ALIGNMENT_LEFT,160,13,Color("#79d8ff"))
 	if mobile_controls or OS.has_feature("mobile"):
 		_draw_touch_controls()
 
