@@ -8,6 +8,7 @@ const LivesScript = preload("res://scripts/level_lives.gd")
 const ComboScript = preload("res://scripts/combo_codes.gd")
 const WalletScript = preload("res://scripts/infinite_wallet.gd")
 const AudioScript = preload("res://scripts/procedural_audio.gd")
+const LocalMultiplayerScript = preload("res://scripts/local_multiplayer.gd")
 const HERO_TEXTURE: Texture2D = preload("res://assets/hero.svg")
 const ENEMY_TEXTURE: Texture2D = preload("res://assets/enemy.svg")
 const BOSS_TEXTURE: Texture2D = preload("res://assets/boss.svg")
@@ -25,6 +26,7 @@ var lives: Node
 var combos: Node
 var wallet: Node
 var audio_system: Node
+var local_multiplayer: Node
 
 var level_number := 1
 var level_data: Dictionary = {}
@@ -64,7 +66,8 @@ func _ready() -> void:
 	combos = ComboScript.new()
 	wallet = WalletScript.new()
 	audio_system = AudioScript.new()
-	for node in [save_game, mission, weapons, lives, combos, wallet, audio_system]:
+	local_multiplayer = LocalMultiplayerScript.new()
+	for node in [save_game, mission, weapons, lives, combos, wallet, audio_system, local_multiplayer]:
 		add_child(node)
 	combos.code_activated.connect(_on_code_activated)
 	mission.mission_completed.connect(_on_mission_completed)
