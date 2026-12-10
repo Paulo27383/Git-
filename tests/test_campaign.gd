@@ -14,6 +14,8 @@ func _initialize() -> void:
 	assert(catalog.is_boss_level(7))
 	assert(catalog.is_boss_level(14))
 	assert(catalog.is_boss_level(20))
+	assert(catalog.get_level(1).name == "Despertar na Cidade")
+	assert(catalog.get_level(20).name == "O Último Inimigo")
 	var arsenal := Weapon.new()
 	assert(arsenal.get_ammo_count() == 20)
 	assert(arsenal.all_ammo_unlocked(1).size() == 20)
