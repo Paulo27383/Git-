@@ -17,7 +17,7 @@ Este documento reúne os requisitos confirmados pelo criador. Nenhum requisito a
 - Secção 2: Guerra, níveis 8–14; chefe no nível 14.
 - Secção 3: Destruição, níveis 15–20; chefe final no nível 20.
 - Dificuldade crescente a cada nível: resistência, velocidade, quantidade e frequência de ataque dos inimigos, complexidade das armadilhas e desenho dos percursos.
-- Cada nível concluído desbloqueia o tipo de munição correspondente.
+- A regra de desbloqueio das 20 munições fica pendente de confirmação do criador: opção A — todas disponíveis desde o nível 1; opção B — uma nova munição desbloqueada por nível, como definido inicialmente. Não alterar silenciosamente esta decisão.
 - Checkpoints e possibilidade de repetir níveis desbloqueados.
 - Missões principais, objetivos secundários, colecionáveis e zonas secretas.
 
@@ -26,7 +26,8 @@ Este documento reúne os requisitos confirmados pelo criador. Nenhum requisito a
 Cada tipo deve ter comportamento visual e mecânico distinto, custos de jogo opcionais (mas nunca bloquear a munição já desbloqueada), efeitos e equilíbrio próprios. A munição deve ser desbloqueada pela progressão, uma por nível.
 
 ## 4. Vida, defesa e sobrevivência
-- Vida inicial 100/100, apresentada numericamente e por barra no HUD.
+- Cada nível começa com exatamente 3 vidas/tentativas. O contador de vidas aparece no HUD; ao perder uma vida, o jogador reaparece no checkpoint com saúde restaurada. Ao perder as 3 vidas, surge Game Over e opção de reiniciar o nível.
+- Cada vida tem 100 pontos de saúde, apresentados numericamente e por barra no HUD.
 - Dano recebido de tiros, inimigos, quedas e armadilhas.
 - Armadura separada da vida; absorve dano primeiro.
 - Energia para corrida e habilidades; a energia é ilimitada conforme a decisão do criador, sem impedir movimentos por falta de energia.
@@ -85,7 +86,8 @@ Elementos adicionais aprovados para enriquecer a experiência, sem retirar os re
 - Os 20 níveis existem e podem ser concluídos.
 - As 3 secções e 3 chefes funcionam.
 - As 20 munições desbloqueiam na ordem correta e têm diferenças reais.
-- Vida, armadura, dano, cura, morte e checkpoints foram testados.
+- Três vidas por nível, vida/armadura, dano, cura, morte e checkpoints foram testados.
+- Códigos secretos e combos funcionam offline e são apresentados num guia desbloqueável.
 - Todos os tipos de armadilha causam os efeitos esperados.
 - Carteira apresenta ∞ e compras não reduzem o saldo.
 - Progresso permanece depois de fechar e reabrir o jogo.
