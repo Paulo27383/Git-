@@ -40,7 +40,7 @@ func create_wifi_room(port: int = DEFAULT_PORT) -> Error:
 		return result
 	multiplayer.multiplayer_peer = peer
 	is_host = true
-	connected = true
+	connected = false
 	invite_code = _make_invite_code()
 	host_address = _get_lan_ipv4()
 	var invite := "WYZENKILLER://join?v=%d&host=%s&port=%d&code=%s" % [PROTOCOL_VERSION, host_address, port, invite_code]
