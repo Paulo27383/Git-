@@ -16,6 +16,7 @@ Jogo de ação 2D lateral, offline, com Android como plataforma prioritária. Co
 - Armadilhas com temporização, projéteis com efeitos, partículas e chefes.
 - Progresso gravado localmente em `user://wyzen_killer_save.json`.
 - Música ambiente sintetizada e efeitos sonoros gerados localmente.
+- Arte vetorial SVG original para protagonista, inimigo, chefe, ícone e ecrã inicial.
 
 ## Controlos
 | Ação | Teclado | Ecrã tátil |
@@ -44,7 +45,7 @@ O GitHub Actions valida o JSON da campanha, importa o projeto e executa testes d
 `godot --headless --path . --script tests/test_campaign.gd`.
 
 ## Estado visual
-A cena gera um ambiente urbano em camadas, edifícios, iluminação de janelas, armadilhas, partículas, HUD e personagens desenhados por código. É uma melhoria do protótipo, mas ainda não equivale a arte final realista 2.5D com sprites de produção, animações cinematográficas ou cenários exclusivos pintados para cada bioma. O protagonista ainda precisa de arte final baseada na fotografia de referência.
+A cena gera um ambiente urbano em camadas, edifícios, iluminação de janelas, armadilhas, partículas, HUD e personagens desenhados por código. É uma melhoria do protótipo, mas ainda não equivale a arte final realista 2.5D com sprites de produção, animações cinematográficas ou cenários exclusivos pintados para cada bioma. Os sprites atuais são arte vetorial original de protótipo; o protagonista ainda precisa de uma versão final fiel à fotografia de referência.
 
 ## APK Android Release
 O workflow `.github/workflows/android-release.yml` prepara uma exportação assinada. Para o executar, o proprietário tem de configurar no GitHub os segredos `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD` e `ANDROID_KEY_ALIAS`. Sem uma keystore válida não é possível produzir um APK Release assinado. Nunca coloques a keystore ou palavras-passe no repositório.
