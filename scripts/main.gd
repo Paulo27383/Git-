@@ -104,6 +104,11 @@ func _start_level() -> void:
 
 func _build_level_hazards() -> void:
 	var trap_kind := str(level_data.get("trap", "spikes"))
+	match trap_kind:
+		"proximity_mine": trap_kind = "mine"
+		"explosive_barrel": trap_kind = "barrel"
+		"collapsing_platform": trap_kind = "platform"
+		"mixed": trap_kind = "turret"
 	for i in range(4):
 		var x := 720.0 + i * 510.0
 		var kind := trap_kind if i % 2 == 0 else ["spikes", "laser", "mine", "barrel", "turret"][posmod(level_number + i, 5)]
