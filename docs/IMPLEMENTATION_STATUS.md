@@ -29,3 +29,20 @@ O script principal foi refeito para ligar cinco sistemas ao protótipo.
 
 ## Limitação de validação
 A atualização de código foi gravada no GitHub, mas não foi executado o motor Godot nem um dispositivo Android nesta sessão. Portanto, estes cinco sistemas estão ligados no código do protótipo, mas ainda não devem ser considerados testados ou aprovados para lançamento.
+
+
+## Entrega conjunta adicional — estrutura da campanha e preparação de validação
+
+Foram acrescentados:
+- `data/campaign_levels.json`: catálogo com 20 níveis, três secções, biomas, missões, objetivos, tipos de armadilha e chefes nos níveis 7, 14 e 20.
+- `scripts/campaign_catalog.gd`: leitura e consulta do catálogo de campanha.
+- `scripts/local_save.gd`: gravação local de progresso e pontuação; a carteira é sempre normalizada para INFINITE.
+- `scripts/mission_tracker.gd`: acompanhamento local de objetivos e conclusão de missão.
+- `scripts/trap_hazard.gd`: base Area2D para armadilhas com temporização de laser, minas e plataformas que cedem.
+- `.github/workflows/godot-validation.yml`: pipeline para validar estrutura, JSON da campanha e importação/sintaxe pelo Godot headless.
+- `docs/RELEASE_CHECKLIST.md`: requisitos restantes para lançamento assinado.
+
+### Limites desta entrega
+O catálogo ainda não está ligado à progressão da cena principal; os novos sistemas são bases de implementação, não conteúdo final integrado. Os cenários, sprites 2.5D, animações, música/efeitos finais e controlos multi-toque completos ainda não foram produzidos. O workflow foi criado, mas ainda não há resultado de execução disponível. Não foi gerado nem instalado APK Release.
+
+Para assinar um APK Release será necessário configurar um keystore e credenciais seguras no GitHub Actions, além de um preset de exportação Android. Esses segredos não devem ser colocados no código-fonte.
