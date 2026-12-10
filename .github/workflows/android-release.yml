@@ -1,30 +1,40 @@
 name: WYZEN KILLER - Android Release
 
 on:
+  push:
+    branches:
+      - main
   workflow_dispatch:
 
 jobs:
   android-release:
     runs-on: ubuntu-latest
-    env:
-      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-      ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Require signing secrets
-        env:
-          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-        run: |
-          test -n "$KEYSTORE_B64" || (echo "Missing ANDROID_KEYSTORE_BASE64 secret" && exit 1)
-          test -n "$ANDROID_KEYSTORE_PASSWORD" || (echo "Missing ANDROID_KEYSTORE_PASSWORD secret" && exit 1)
-          test -n "$ANDROID_KEY_ALIAS" || (echo "Missing ANDROID_KEY_ALIAS secret" && exit 1)
-          echo "$KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/wyzen-release.keystore"
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
+      - name: Generate temporary signing key
+        run: |
+          set -euo pipefail
+          KEYSTORE_PATH="$RUNNER_TEMP/wyzen-release.keystore"
+          KEYSTORE_PASSWORD="$(openssl rand -hex 24)"
+          KEY_ALIAS="wyzen-release"
+          keytool -genkeypair -v \
+            -keystore "$KEYSTORE_PATH" \
+            -storepass "$KEYSTORE_PASSWORD" \
+            -alias "$KEY_ALIAS" \
+            -keypass "$KEYSTORE_PASSWORD" \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=WYZEN KILLER, OU=Personal, O=WYZEN, L=Luanda, ST=Luanda, C=AO"
+          {
+            echo "WY_KEYSTORE_PATH=$KEYSTORE_PATH"
+            echo "WY_KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD"
+            echo "WY_KEY_ALIAS=$KEY_ALIAS"
+          } >> "$GITHUB_ENV"
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
       - name: Install Android SDK packages
@@ -37,14 +47,12 @@ jobs:
       - name: Install Android export template
         run: godot --headless --editor --path . --install-android-build-template
       - name: Create signed Android export preset
-        env:
-          KEYSTORE_PATH: ${{ runner.temp }}/wyzen-release.keystore
         run: |
           python3 - <<'PY'
           import os
           from pathlib import Path
           def q(value):
-              return '"' + value.replace('\\', '\\\\').replace('"', '\\"') + '"'
+              return '"' + value.replace('\\\\', '\\\\\\\\').replace('"', '\\\\"') + '"'
           lines = [
               "[preset.0]",
               'name="Android"',
@@ -72,12 +80,12 @@ jobs:
               "architectures/arm64-v8a=true",
               "architectures/armeabi-v7a=false",
               "screen/immersive_mode=true",
-              "permissions/internet=true",
+              "permissions/internet=false",
           ]
-          content = "\n".join(lines) + "\n"
-          content += "keystore/release=" + q(os.environ["KEYSTORE_PATH"]) + "\n"
-          content += "keystore/release_user=" + q(os.environ["ANDROID_KEY_ALIAS"]) + "\n"
-          content += "keystore/release_password=" + q(os.environ["ANDROID_KEYSTORE_PASSWORD"]) + "\n"
+          content = "\\n".join(lines) + "\\n"
+          content += "keystore/release=" + q(os.environ["WY_KEYSTORE_PATH"]) + "\\n"
+          content += "keystore/release_user=" + q(os.environ["WY_KEY_ALIAS"]) + "\\n"
+          content += "keystore/release_password=" + q(os.environ["WY_KEYSTORE_PASSWORD"]) + "\\n"
           Path("export_presets.cfg").write_text(content, encoding="utf-8")
           PY
       - name: Import project and run logic tests
