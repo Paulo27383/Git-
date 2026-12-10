@@ -49,10 +49,9 @@ jobs:
       - name: Create signed Android export preset
         run: |
           python3 - <<'PY'
+          import json
           import os
           from pathlib import Path
-          def q(value):
-              return '"' + value.replace('\\\\', '\\\\\\\\').replace('"', '\\\\"') + '"'
           lines = [
               "[preset.0]",
               'name="Android"',
@@ -82,10 +81,10 @@ jobs:
               "screen/immersive_mode=true",
               "permissions/internet=false",
           ]
-          content = "\\n".join(lines) + "\\n"
-          content += "keystore/release=" + q(os.environ["WY_KEYSTORE_PATH"]) + "\\n"
-          content += "keystore/release_user=" + q(os.environ["WY_KEY_ALIAS"]) + "\\n"
-          content += "keystore/release_password=" + q(os.environ["WY_KEYSTORE_PASSWORD"]) + "\\n"
+          content = "\n".join(lines) + "\n"
+          content += "keystore/release=" + json.dumps(os.environ["WY_KEYSTORE_PATH"]) + "\n"
+          content += "keystore/release_user=" + json.dumps(os.environ["WY_KEY_ALIAS"]) + "\n"
+          content += "keystore/release_password=" + json.dumps(os.environ["WY_KEYSTORE_PASSWORD"]) + "\n"
           Path("export_presets.cfg").write_text(content, encoding="utf-8")
           PY
       - name: Import project and run logic tests
