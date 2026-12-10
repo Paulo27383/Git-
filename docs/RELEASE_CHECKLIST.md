@@ -17,8 +17,8 @@
 - [x] Workflow de exportação Android Release condicionado a keystore.
 
 ## Validação
-- [x] GitHub Actions #11 passou no commit `8d310b37e7679345a36e38f4f567ebecb7329907`.
-- [ ] Repetir validação automática após as últimas alterações visuais.
+- [ ] Revalidar no GitHub Actions: a execução #11 terminou como success, mas os logs continham erros de parser; esses erros foram corrigidos e o workflow agora verifica logs.
+- [ ] Executar novamente validação automática e confirmar carregamento da cena principal após as correções.
 - [ ] Testar 20 níveis de ponta a ponta e corrigir bugs de equilíbrio.
 - [ ] Testar modo offline, áudio, gravação e controlos em Android físico.
 
