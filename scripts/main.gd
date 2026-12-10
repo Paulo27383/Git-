@@ -170,7 +170,7 @@ func _process(delta: float) -> void:
 		boss_spawned = true
 		_spawn_enemy(WORLD_WIDTH - 420.0, true)
 	if enemies.is_empty() and (not bool(level_data.get("boss", false)) or boss_defeated):
-		if player.x >= WORLD_WIDTH - 140.0:
+		if player.x >= WORLD_WIDTH - 140.0 and (not local_multiplayer.connected or not local_multiplayer.is_host or remote_player_position.x >= WORLD_WIDTH - 140.0):
 			_finish_level()
 	camera_x = clampf(player.x - 420.0, 0.0, WORLD_WIDTH - VIEW.x)
 	queue_redraw()
@@ -677,6 +677,8 @@ func _draw_hud() -> void:
 	draw_string(ThemeDB.fallback_font,Vector2(850,190),"OBJETIVO  %s" % str(level_data.get("objective","Avança")),HORIZONTAL_ALIGNMENT_LEFT,-1,15,Color("#c4d7e0"))
 	draw_rect(Rect2(1080,110,176,38),Color("#142a3a"))
 	draw_string(ThemeDB.fallback_font,Vector2(1090,136),"M: MULTIJOGADOR",HORIZONTAL_ALIGNMENT_LEFT,160,13,Color("#79d8ff"))
+	if local_multiplayer.connected:
+		draw_string(ThemeDB.fallback_font,Vector2(930,116),"P2 VIDA %d  VIDAS %d" % [remote_health, remote_lives],HORIZONTAL_ALIGNMENT_LEFT,320,15,Color("#79d8ff"))
 	if mobile_controls or OS.has_feature("mobile"):
 		_draw_touch_controls()
 
