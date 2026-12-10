@@ -19,12 +19,14 @@ Jogo de ação 2D lateral, offline, com Android como plataforma prioritária. Co
 - Arte vetorial SVG original para protagonista, inimigo, chefe, ícone e ecrã inicial.
 
 ## Jogar conectados (dois telefones)
-- A base de ligação local está em `scripts/local_multiplayer.gd`, usando ENet/UDP do Godot para uma sala com anfitrião e um telefone convidado.
-- O modo Wi-Fi destina-se a dois aparelhos na mesma rede local, sem servidor externo e sem dados móveis. O anfitrião cria a sala; o convidado liga-se ao endereço IPv4 local.
-- O convite tem um formato próprio `WYZENKILLER://join`, preparado para transportar anfitrião, porta, versão e código da sala num futuro QR.
-- **Ainda não está concluído como modo jogável:** falta ligar os estados dos dois personagens, sincronizar inimigos/tiros e apresentar a interface de sala no menu. A leitura e geração visual de QR também precisam de integração Android.
-- **Bluetooth:** não é fornecido diretamente pelo ENet. Exige um plugin Android nativo (Bluetooth) que implemente a camada de transporte. Não será apresentado como funcional antes de ser integrado e testado em dois aparelhos.
-- Para Android, a exportação tem de permitir comunicação de rede (permissão `INTERNET`). A documentação oficial do Godot descreve o ENet e a configuração de cliente/servidor: https://docs.godotengine.org/en/4.3/tutorials/networking/high_level_multiplayer.html.
+- O menu de multijogador é aberto pela tecla `M` ou pelo botão no topo do HUD em dispositivos táteis.
+- A ligação Wi-Fi local usa ENet/UDP: um aparelho cria a sala e o segundo entra pelo IPv4 do anfitrião, na mesma rede local. Não é necessário servidor externo nem dados móveis.
+- A sala aceita um anfitrião e um convidado. O anfitrião recebe os comandos do segundo jogador e envia atualizações de posição, vida, inimigos, projéteis e pontuação.
+- O convidado pode usar o convite textual `WYZENKILLER://join` ou introduzir o IPv4 manualmente. O botão de copiar convite permite partilhar o texto.
+- O workflow Android ativa a permissão de rede necessária à comunicação local.
+- **QR Code ainda não está operacional:** o menu já reserva o fluxo de convite, mas falta incluir um plugin Android compatível com Godot 4.3 para gerar e ler QR pela câmara. O plugin comunitário encontrado indica requisito Godot 4.7 e estado instável, por isso não foi integrado numa versão 4.3 sem testes.
+- **Bluetooth ainda não está operacional:** exige um transporte Android nativo (plugin Kotlin/Java) e testes de emparelhamento em aparelhos reais. Não é simulado pela ligação Wi-Fi.
+- Antes de publicar o APK, é obrigatório testar a ligação em dois telefones na mesma rede e confirmar a sincronização e estabilidade em jogo.
 
 ## Controlos
 | Ação | Teclado | Ecrã tátil |
