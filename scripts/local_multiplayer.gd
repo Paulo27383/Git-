@@ -102,7 +102,8 @@ func _rpc_authenticate(code: String) -> void:
 	if not is_host:
 		return
 	var sender := multiplayer.get_remote_sender_id()
-	var accepted := sender != 0 and sender == multiplayer.get_peers()[0] and code.strip_edges().to_upper() == invite_code
+	var connected_peers := multiplayer.get_peers()
+	var accepted := sender != 0 and not connected_peers.is_empty() and sender == connected_peers[0] and code.strip_edges().to_upper() == invite_code
 	if accepted:
 		authenticated_peer_id = sender
 		connected = true
