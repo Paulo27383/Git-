@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+<defs><linearGradient id="b" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#10243a"/><stop offset=".55" stop-color="#1e526c"/><stop offset="1" stop-color="#111827"/></linearGradient><linearGradient id="g" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#f5d58c"/><stop offset="1" stop-color="#c17b3e"/></linearGradient></defs>
+<rect width="1280" height="720" fill="url(#b)"/>
+<g fill="#345469" opacity=".8"><path d="M0 520V330h120v190zm140 0V250h130v270zm150 0V370h120v150zm145 0V220h150v300zm175 0V340h130v180zm155 0V270h145v250zm170 0V350h145v170z"/></g>
+<g stroke="#e7bd73" stroke-width="9" opacity=".65"><path d="M28 372h64m72-70h66m-34 35h66m180-80h90m-35 40h80m130 70h60m110-90h70m70 50h60"/></g>
+<path d="M0 520h1280v200H0z" fill="#182b35"/><path d="M0 520h1280" stroke="#b8c88a" stroke-width="8"/>
+<text x="640" y="170" text-anchor="middle" font-family="Arial,sans-serif" font-size="76" font-weight="900" letter-spacing="12" fill="#fff4d8">WYZEN KILLER</text>
+<text x="640" y="228" text-anchor="middle" font-family="Arial,sans-serif" font-size="24" letter-spacing="8" fill="#b8dce8">OFFLINE ACTION • ANDROID</text>
+<path d="M510 290h260" stroke="url(#g)" stroke-width="6" stroke-linecap="round"/>
+<text x="640" y="625" text-anchor="middle" font-family="Arial,sans-serif" font-size="23" letter-spacing="4" fill="#f5d58c">PREPARA-TE PARA A GUERRA</text>
+</svg>
