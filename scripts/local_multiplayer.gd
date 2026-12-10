@@ -20,6 +20,8 @@ var invite_code := ""
 var host_address := ""
 var connection_status := "offline"
 var connected := false
+var transport_connected := false
+var authenticated_peer_id := 0
 
 func _ready() -> void:
 	multiplayer.peer_connected.connect(_on_peer_connected)
@@ -61,7 +63,7 @@ func join_wifi_room(address: String, port: int = DEFAULT_PORT, code: String = ""
 	multiplayer.multiplayer_peer = peer
 	is_host = false
 	host_address = clean_address
-	invite_code = code
+	invite_code = code.strip_edges().to_upper()
 	_set_status("A ligar ao anfitrião...")
 	return OK
 
@@ -90,10 +92,36 @@ func send_host_snapshot(snapshot: Dictionary) -> void:
 
 @rpc("any_peer", "call_remote", "unreliable")
 func _rpc_guest_input(input_state: Dictionary) -> void:
+	if not is_host or not connected:
+		return
+	if multiplayer.get_remote_sender_id() == authenticated_peer_id:
+		guest_input_received.emit(input_state)
+
+@rpc("any_peer", "call_remote", "reliable")
+func _rpc_authenticate(code: String) -> void:
 	if not is_host:
 		return
-	if multiplayer.get_remote_sender_id() != 0:
-		guest_input_received.emit(input_state)
+	var sender := multiplayer.get_remote_sender_id()
+	var accepted := sender != 0 and sender == multiplayer.get_peers()[0] and code.strip_edges().to_upper() == invite_code
+	if accepted:
+		authenticated_peer_id = sender
+		connected = true
+		_set_status("Segundo telefone autenticado. Jogadores: 2.")
+		rpc_id(sender, "_rpc_auth_result", true, "Ligação autorizada.")
+		peer_joined.emit(sender)
+	else:
+		rpc_id(sender, "_rpc_auth_result", false, "Código da sala incorreto.")
+		if peer != null:
+			peer.disconnect_peer(sender)
+
+@rpc("authority", "call_remote", "reliable")
+func _rpc_auth_result(accepted: bool, message: String) -> void:
+	if is_host:
+		return
+	connected = accepted
+	_set_status(message)
+	if not accepted and peer != null:
+		disconnect_session()
 
 @rpc("authority", "call_remote", "unreliable")
 func _rpc_host_snapshot(snapshot: Dictionary) -> void:
@@ -106,6 +134,8 @@ func disconnect_session() -> void:
 	peer = null
 	is_host = false
 	connected = false
+	transport_connected = false
+	authenticated_peer_id = 0
 	invite_code = ""
 	host_address = ""
 	_set_status("Desconectado.")
@@ -132,19 +162,19 @@ func _set_status(message: String) -> void:
 	connection_status = message
 	status_changed.emit(message)
 
-func _on_peer_connected(id: int) -> void:
-	connected = true
-	peer_joined.emit(id)
-	_set_status("Segundo telefone ligado. Jogadores: 2.")
+func _on_peer_connected(_id: int) -> void:
+	_set_status("Telefone ligado. A validar o código da sala...")
 
 func _on_peer_disconnected(id: int) -> void:
-	connected = is_host
+	connected = false
+	authenticated_peer_id = 0
 	peer_left.emit(id)
 	_set_status("O outro telefone saiu da partida.")
 
 func _on_connected() -> void:
-	connected = true
-	_set_status("Ligação Wi-Fi estabelecida.")
+	transport_connected = true
+	_set_status("Wi-Fi ligado. A validar o código da sala...")
+	rpc_id(1, "_rpc_authenticate", invite_code)
 
 func _on_connection_failed() -> void:
 	disconnect_session()
