@@ -344,6 +344,8 @@ func _input(event: InputEvent) -> void:
 		var map := {KEY_A:"left",KEY_LEFT:"left",KEY_D:"right",KEY_RIGHT:"right",KEY_SPACE:"jump",KEY_W:"jump",KEY_J:"fire",KEY_K:"dodge",KEY_Q:"previous",KEY_E:"next"}
 		if map.has(event.keycode):
 			keys_down[map[event.keycode]] = event.pressed
+			if event.pressed:
+				keys_down["just_" + str(map[event.keycode])] = true
 		if event.pressed and not event.echo:
 			if event.keycode == KEY_UP: combos.register_input("UP")
 			elif event.keycode == KEY_DOWN: combos.register_input("DOWN")
@@ -368,10 +370,10 @@ func _touch_action(pos: Vector2) -> String:
 	if pos.y < 500: return ""
 	if pos.x < 165: return "left"
 	if pos.x < 315: return "right"
-	if pos.x < 465: return "dodge"
-	if pos.x < 625: return "previous"
-	if pos.x < 785: return "next"
-	if pos.x < 1000: return "jump"
+	if pos.x < 465: return "just_dodge"
+	if pos.x < 625: return "just_previous"
+	if pos.x < 785: return "just_next"
+	if pos.x < 1000: return "just_jump"
 	return "fire"
 
 func _draw() -> void:
@@ -462,7 +464,7 @@ func _draw_player() -> void:
 	draw_ellipse(p+Vector2(0,26),Vector2(29,8),Color(0,0,0,0.34))
 	draw_circle(p,PLAYER_RADIUS,suit)
 	draw_rect(Rect2(p+Vector2(-19,-8),Vector2(38,30)),Color("#dceaf0"))
-	draw_rect(Rect2(p+Vector2(-17,7),Vector2(34,17),),Color("#173b54"))
+	draw_rect(Rect2(p+Vector2(-17,7),Vector2(34,17)),Color("#173b54"))
 	draw_circle(p+Vector2(8,-9),5,Color("#f2d6ad"))
 	draw_line(p+Vector2(facing*9,-9),p+Vector2(facing*38,-9),Color("#f2c75c"),8)
 	if armor > 0:
@@ -510,6 +512,6 @@ func _draw_end_panel() -> void:
 	draw_string(ThemeDB.fallback_font,Vector2(360,414),"ENTER / R PARA CONTINUAR" if completed else "R PARA TENTAR NOVAMENTE",HORIZONTAL_ALIGNMENT_CENTER,560,19,Color("#c6d7df"))
 
 func _draw_ellipse(center: Vector2, radius: Vector2, color: Color) -> void:
-	draw_set_transform(center)
+	draw_set_transform(center, 0.0, radius)
 	draw_circle(Vector2.ZERO,1,color)
 	draw_set_transform(Vector2.ZERO)
