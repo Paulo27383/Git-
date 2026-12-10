@@ -32,11 +32,11 @@ func _build_ui() -> void:
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(root)
 	panel = PanelContainer.new()
-	panel.position = Vector2(210, 105)
-	panel.size = Vector2(860, 510)
+	panel.position = Vector2(140, 24)
+	panel.size = Vector2(1000, 670)
 	root.add_child(panel)
 	var layout := VBoxContainer.new()
-	layout.add_theme_constant_override("separation", 14)
+	layout.add_theme_constant_override("separation", 7)
 	panel.add_child(layout)
 	var title := Label.new()
 	title.text = "JOGAR CONECTADOS"
@@ -105,7 +105,7 @@ func _create_room() -> void:
 	if result == OK:
 		var addresses: PackedStringArray = manager.get_local_ipv4_addresses()
 		if not addresses.is_empty():
-			invite_label.text = "ENDEREÇO: %s  |  PORTA: %d\nCONVITE: %s" % [manager.host_address, manager.DEFAULT_PORT, manager.invite_code]
+			invite_label.text = "ENDEREÇO: %s  |  PORTA: %d\nCONVITE: %s" % [manager.host_address, 24567, manager.invite_code]
 		else:
 			invite_label.text = "Sala criada, mas não foi possível identificar o IPv4. Confirma a rede Wi-Fi."
 
@@ -117,7 +117,7 @@ func _join_room() -> void:
 func _copy_invite() -> void:
 	if manager == null:
 		return
-	var text_to_copy := "WYZENKILLER://join?v=%d&host=%s&port=%d&code=%s" % [manager.PROTOCOL_VERSION, manager.host_address, manager.DEFAULT_PORT, manager.invite_code]
+	var text_to_copy := "WYZENKILLER://join?v=%d&host=%s&port=%d&code=%s" % [1, manager.host_address, manager.DEFAULT_PORT, manager.invite_code]
 	if not manager.host_address.is_empty():
 		DisplayServer.clipboard_set(text_to_copy)
 		status_label.text = "Convite copiado. Envia-o ao outro jogador."
