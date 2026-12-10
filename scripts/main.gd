@@ -203,7 +203,6 @@ func _network_tick(delta: float) -> void:
 			"left": _action("left"),
 			"right": _action("right"),
 			"jump": _action("jump"),
-			"jump": _action("jump"),
 			"fire": _action("fire"),
 			"dodge": _action("dodge")
 		})
@@ -391,7 +390,7 @@ func _update_enemies(delta: float) -> void:
 			foe.poison_tick = 0.7
 		foe.phase += delta * 2.0
 		var foe_pos: Vector2 = foe["pos"]
-		var targets_remote := local_multiplayer.connected and local_multiplayer.is_host and foe_pos.distance_to(remote_player_position) < foe_pos.distance_to(player)
+		var targets_remote: bool = local_multiplayer.connected and local_multiplayer.is_host and foe_pos.distance_to(remote_player_position) < foe_pos.distance_to(player)
 		var target_position: Vector2 = remote_player_position if targets_remote else player
 		var dx: float = target_position.x - foe_pos.x
 		if absf(dx) > (105.0 if foe.boss else 62.0):
@@ -557,7 +556,7 @@ func _draw() -> void:
 		_draw_end_panel()
 
 func _draw_world() -> void:
-	var section_id := campaign.section_for(level_number)
+	var section_id: int = int(campaign.section_for(level_number))
 	var background_color := Color("#17283b") if section_id == 1 else (Color("#211f2b") if section_id == 2 else Color("#241d35"))
 	draw_rect(Rect2(Vector2.ZERO, VIEW), background_color)
 	var sky := Color("#233e57") if section_id == 1 else (Color("#44313a") if section_id == 2 else Color("#49365b"))
