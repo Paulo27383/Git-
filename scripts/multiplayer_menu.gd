@@ -8,6 +8,7 @@ var status_label: Label
 var invite_label: Label
 var address_input: LineEdit
 var invite_input: LineEdit
+var room_code_input: LineEdit
 var open_button: Button
 
 func configure(multiplayer_manager: Node) -> void:
@@ -53,12 +54,16 @@ func _build_ui() -> void:
 	host_button.pressed.connect(_create_room)
 	layout.add_child(host_button)
 	var address_title := Label.new()
-	address_title.text = "Endereço IPv4 do telefone anfitrião:"
+	address_title.text = "Endereço IPv4 e código da sala do anfitrião:"
 	layout.add_child(address_title)
 	address_input = LineEdit.new()
 	address_input.placeholder_text = "Ex.: 192.168.1.10"
 	address_input.custom_minimum_size.y = 48
 	layout.add_child(address_input)
+	room_code_input = LineEdit.new()
+	room_code_input.placeholder_text = "Código da sala (6 caracteres)"
+	room_code_input.custom_minimum_size.y = 46
+	layout.add_child(room_code_input)
 	var join_button := Button.new()
 	join_button.text = "ENTRAR NA PARTIDA"
 	join_button.custom_minimum_size.y = 54
@@ -87,13 +92,18 @@ func _build_ui() -> void:
 	use_invite_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	use_invite_button.pressed.connect(_use_invite)
 	row.add_child(use_invite_button)
+	var disconnect_button := Button.new()
+	disconnect_button.text = "DESLIGAR DA PARTIDA"
+	disconnect_button.custom_minimum_size.y = 42
+	disconnect_button.pressed.connect(_disconnect_room)
+	layout.add_child(disconnect_button)
 	var close_button := Button.new()
 	close_button.text = "FECHAR"
 	close_button.custom_minimum_size.y = 46
 	close_button.pressed.connect(close_menu)
 	layout.add_child(close_button)
 	var note := Label.new()
-	note.text = "QR Code e Bluetooth: integração Android nativa pendente. Por enquanto, usa o convite/endereço acima."
+	note.text = "QR Code e Bluetooth ainda precisam de plugins Android. Usa o convite completo ou IPv4 + código de 6 caracteres."
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	note.add_theme_color_override("font_color", Color("#e4bd75"))
 	layout.add_child(note)
@@ -112,7 +122,7 @@ func _create_room() -> void:
 func _join_room() -> void:
 	if manager == null:
 		return
-	manager.join_wifi_room(address_input.text)
+	manager.join_wifi_room(address_input.text, 24567, room_code_input.text)
 
 func _copy_invite() -> void:
 	if manager == null:
@@ -121,6 +131,10 @@ func _copy_invite() -> void:
 	if not manager.host_address.is_empty():
 		DisplayServer.clipboard_set(text_to_copy)
 		status_label.text = "Convite copiado. Envia-o ao outro jogador."
+
+func _disconnect_room() -> void:
+	if manager != null:
+		manager.disconnect_session()
 
 func _use_invite() -> void:
 	if manager == null:
