@@ -462,7 +462,8 @@ func _draw_world() -> void:
 				draw_rect(Rect2(wx+18+col*32,horizon-height+20+row*28,12,13),window_color)
 		draw_rect(Rect2(wx,horizon-height,190,5),Color("#66869a"))
 	draw_rect(Rect2(0,FLOOR_Y,1280,114),Color("#263b36") if section_id == 1 else (Color("#393436") if section_id == 2 else Color("#393044")))
-	draw_rect(Rect2(0,FLOOR_Y,1280,8),Color("#a6b87b") if section_id == 1 else (Color("#c18b62") if section_id == 2 else Color("#9a86c0"))
+	var ground_edge := Color("#a6b87b") if section_id == 1 else (Color("#c18b62") if section_id == 2 else Color("#9a86c0"))
+	draw_rect(Rect2(0,FLOOR_Y,1280,8),ground_edge)
 	for i in range(24):
 		var x := fposmod(i*82.0-camera_x,1280.0)
 		draw_line(Vector2(x,FLOOR_Y+14),Vector2(x-34,FLOOR_Y+114),Color("#43584b"),2)
