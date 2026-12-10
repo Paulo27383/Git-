@@ -17,13 +17,13 @@ Este documento reúne os requisitos confirmados pelo criador. Nenhum requisito a
 - Secção 2: Guerra, níveis 8–14; chefe no nível 14.
 - Secção 3: Destruição, níveis 15–20; chefe final no nível 20.
 - Dificuldade crescente a cada nível: resistência, velocidade, quantidade e frequência de ataque dos inimigos, complexidade das armadilhas e desenho dos percursos.
-- A regra de desbloqueio das 20 munições fica pendente de confirmação do criador: opção A — todas disponíveis desde o nível 1; opção B — uma nova munição desbloqueada por nível, como definido inicialmente. Não alterar silenciosamente esta decisão.
+- Decisão confirmada pelo criador: todas as 20 munições ficam desbloqueadas e disponíveis desde o nível 1. Nenhuma munição fica bloqueada por progressão.
 - Checkpoints e possibilidade de repetir níveis desbloqueados.
 - Missões principais, objetivos secundários, colecionáveis e zonas secretas.
 
 ## 3. As 20 munições
 1 Normal; 2 Rápida; 3 Pesada; 4 Perfurante; 5 Explosiva; 6 Incendiária; 7 Congelante; 8 Elétrica; 9 Ricochete; 10 Tripla; 11 Plasma; 12 Tóxica; 13 Fragmentação; 14 Laser; 15 Magnética; 16 Perseguidora; 17 Tempestade; 18 Nuclear fictícia; 19 Antimatéria fictícia; 20 Suprema.
-Cada tipo deve ter comportamento visual e mecânico distinto, custos de jogo opcionais (mas nunca bloquear a munição já desbloqueada), efeitos e equilíbrio próprios. A munição deve ser desbloqueada pela progressão, uma por nível.
+Cada tipo deve ter comportamento visual e mecânico distinto, efeitos e equilíbrio próprios. As 20 estão disponíveis desde o início; a campanha pode desbloquear melhorias, skins, efeitos e desafios de domínio, mas nunca bloquear o acesso às munições.
 
 ## 4. Vida, defesa e sobrevivência
 - Cada nível começa com exatamente 3 vidas/tentativas. O contador de vidas aparece no HUD; ao perder uma vida, o jogador reaparece no checkpoint com saúde restaurada. Ao perder as 3 vidas, surge Game Over e opção de reiniciar o nível.
@@ -85,7 +85,7 @@ Elementos adicionais aprovados para enriquecer a experiência, sem retirar os re
 ## 11. Critérios de aceitação antes de chamar o jogo de concluído
 - Os 20 níveis existem e podem ser concluídos.
 - As 3 secções e 3 chefes funcionam.
-- As 20 munições desbloqueiam na ordem correta e têm diferenças reais.
+- Todas as 20 munições estão disponíveis desde o nível 1 e têm diferenças reais; nenhuma é bloqueada pela progressão.
 - Três vidas por nível, vida/armadura, dano, cura, morte e checkpoints foram testados.
 - Códigos secretos e combos funcionam offline e são apresentados num guia desbloqueável.
 - Todos os tipos de armadilha causam os efeitos esperados.
