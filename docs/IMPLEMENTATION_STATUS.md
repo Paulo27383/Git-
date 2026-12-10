@@ -27,9 +27,7 @@
 - `tests/test_campaign.gd`
 
 ## Validação automática
-A execução GitHub Actions #11 do workflow **WYZEN KILLER - Godot validation** terminou com sucesso no commit `8d310b37e7679345a36e38f4f567ebecb7329907`. Passaram: verificação dos ficheiros, JSON dos 20 níveis, importação/análise do projeto Godot e testes de lógica do catálogo, arsenal, vidas e carteira.
-
-Nota: esse resultado valida o commit indicado. As alterações visuais e documentação gravadas depois dele ainda aguardam nova execução automática.
+A execução GitHub Actions #11 terminou com conclusão `success`, mas a inspeção dos logs revelou erros de parser que o workflow antigo não detetava: assinatura de AmmoCatalog, inferência de tipos e chamadas ao helper de desenho. Por isso, não considero essa execução uma validação aprovada. Corrigi os erros identificados e reforcei o workflow para falhar quando o Godot reportar erros de script; os testes agora também carregam a cena principal. A versão corrigida ainda aguarda uma nova execução real do workflow.
 
 ## O que ainda não está ao nível de lançamento
 - Arte final realista 2.5D com animações profissionais e protagonista fiel à fotografia de referência; os SVG atuais são assets vetoriais originais de protótipo.
