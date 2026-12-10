@@ -6,14 +6,19 @@ const Lives = preload("res://scripts/level_lives.gd")
 const Wallet = preload("res://scripts/infinite_wallet.gd")
 const AmmoCatalog = preload("res://scripts/ammo_catalog.gd")
 const ComboCodes = preload("res://scripts/combo_codes.gd")
-const LocalMultiplayer = preload("res://scripts/local_multiplayer.gd")
+var failures := 0
 
 func _initialize() -> void:
 	call_deferred("_run_tests")
 
+func _check(condition: bool, message: String = "Teste falhou.") -> void:
+	if not condition:
+		failures += 1
+		push_error(message)
+
 func _run_tests() -> void:
 	var catalog := Campaign.new()
-	assert(catalog.levels.size() == 20, "A campanha deve conter 20 níveis.")
+	_check(catalog.levels.size() == 20, "A campanha deve conter 20 níveis.")
 	assert(catalog.section_for(1) == 1)
 	assert(catalog.section_for(8) == 2)
 	assert(catalog.section_for(15) == 3)
@@ -67,5 +72,8 @@ func _run_tests() -> void:
 
 	var main_scene: PackedScene = load("res://scenes/main.tscn")
 	assert(main_scene != null, "A cena principal tem de carregar e o script deve estar associado.")
-	print("WYZEN KILLER: testes de campanha, armas, munições, vidas, carteira, códigos secretos, rede local e cena principal passaram.")
-	quit(0)
+	if failures == 0:
+		print("WYZEN KILLER: todos os testes de campanha e módulos passaram.")
+	else:
+		printerr("WYZEN KILLER: %d teste(s) falharam." % failures)
+	quit(1 if failures > 0 else 0)
