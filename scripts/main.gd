@@ -193,6 +193,7 @@ func _network_tick(delta: float) -> void:
 				"guest_facing": remote_facing,
 				"host_health": health,
 				"guest_health": remote_health,
+				"host_lives": lives.lives,
 				"guest_lives": remote_lives,
 				"enemies": enemies,
 				"projectiles": projectiles,
@@ -243,7 +244,8 @@ func _on_host_snapshot_received(snapshot: Dictionary) -> void:
 	remote_facing = float(snapshot.get("host_facing", remote_facing))
 	health = int(snapshot.get("guest_health", health))
 	remote_health = int(snapshot.get("host_health", remote_health))
-	remote_lives = int(snapshot.get("guest_lives", remote_lives))
+	lives.lives = int(snapshot.get("guest_lives", lives.lives))
+	remote_lives = int(snapshot.get("host_lives", remote_lives))
 	enemies = snapshot.get("enemies", enemies)
 	projectiles = snapshot.get("projectiles", projectiles)
 	score = int(snapshot.get("score", score))
@@ -679,7 +681,9 @@ func _draw_hud() -> void:
 	draw_rect(Rect2(1080,110,176,38),Color("#142a3a"))
 	draw_string(ThemeDB.fallback_font,Vector2(1090,136),"M: MULTIJOGADOR",HORIZONTAL_ALIGNMENT_LEFT,160,13,Color("#79d8ff"))
 	if local_multiplayer.connected:
-		draw_string(ThemeDB.fallback_font,Vector2(930,116),"P2 VIDA %d  VIDAS %d" % [remote_health, remote_lives],HORIZONTAL_ALIGNMENT_LEFT,320,15,Color("#79d8ff"))
+		var p2_health_display: int = remote_health if local_multiplayer.is_host else health
+		var p2_lives_display: int = remote_lives if local_multiplayer.is_host else lives.lives
+		draw_string(ThemeDB.fallback_font,Vector2(930,116),"P2 VIDA %d  VIDAS %d" % [p2_health_display, p2_lives_display],HORIZONTAL_ALIGNMENT_LEFT,320,15,Color("#79d8ff"))
 	if mobile_controls or OS.has_feature("mobile"):
 		_draw_touch_controls()
 
