@@ -128,6 +128,8 @@ func _spawn_enemy(x: float, is_boss: bool) -> void:
 		"attack":0.7 if is_boss else 1.25,
 		"boss":is_boss,
 		"flash":0.0,
+		"burn_time":0.0,"burn_tick":0.0,
+		"poison_time":0.0,"poison_tick":0.0,
 		"phase":randf() * TAU
 	})
 
@@ -247,7 +249,19 @@ func _update_projectiles(delta: float) -> void:
 			foe.flash = 0.12
 			var effect := str(bullet.effect)
 			if effect == "slow": foe.speed = maxf(22.0, foe.speed * 0.58)
-			if effect == "burn" or effect == "poison": foe.hp -= 12
+			if effect == "burn": foe.burn_time = 3.0
+			if effect == "poison": foe.poison_time = 4.5
+			if effect == "pull": foe.pos.x += signf(player.x - foe.pos.x) * 52.0
+			if effect == "bounce":
+				var bounce_target: Dictionary = {}
+				var bounce_distance := INF
+				for candidate in enemies:
+					if candidate != foe and pos.distance_to(candidate.pos) < bounce_distance:
+						bounce_target = candidate
+						bounce_distance = pos.distance_to(candidate.pos)
+				if not bounce_target.is_empty():
+					bullet.velocity = (bounce_target.pos - pos).normalized() * vel.length()
+					bullet.pierce_left = maxi(1, int(bullet.pierce_left))
 			if effect == "chain" or float(bullet.splash_radius) > 0:
 				for other in enemies:
 					if other != foe and other.pos.distance_to(foe.pos) < maxf(75.0, float(bullet.splash_radius)):
@@ -272,6 +286,16 @@ func _update_projectiles(delta: float) -> void:
 func _update_enemies(delta: float) -> void:
 	for foe in enemies:
 		foe.flash = maxf(0.0, float(foe.flash) - delta)
+		foe.burn_time = maxf(0.0, float(foe.burn_time) - delta)
+		foe.burn_tick = float(foe.burn_tick) - delta
+		if foe.burn_time > 0.0 and foe.burn_tick <= 0.0:
+			foe.hp -= 5
+			foe.burn_tick = 0.55
+		foe.poison_time = maxf(0.0, float(foe.poison_time) - delta)
+		foe.poison_tick = float(foe.poison_tick) - delta
+		if foe.poison_time > 0.0 and foe.poison_tick <= 0.0:
+			foe.hp -= 4
+			foe.poison_tick = 0.7
 		foe.phase += delta * 2.0
 		var dx := player.x - foe.pos.x
 		if absf(dx) > (105.0 if foe.boss else 62.0):
