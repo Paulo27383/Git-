@@ -400,8 +400,10 @@ func _draw() -> void:
 		_draw_end_panel()
 
 func _draw_world() -> void:
-	draw_rect(Rect2(Vector2.ZERO, VIEW), Color("#17283b"))
-	var sky := Color("#233e57")
+	var section_id := campaign.section_for(level_number)
+	var background_color := Color("#17283b") if section_id == 1 else (Color("#211f2b") if section_id == 2 else Color("#241d35"))
+	draw_rect(Rect2(Vector2.ZERO, VIEW), background_color)
+	var sky := Color("#233e57") if section_id == 1 else (Color("#44313a") if section_id == 2 else Color("#49365b"))
 	for i in range(8):
 		var y := 130.0 + i * 45.0
 		draw_line(Vector2(0,y), Vector2(1280,y), sky.darkened(0.22), 1.0)
@@ -413,15 +415,16 @@ func _draw_world() -> void:
 		var wx := i * 270.0 - fposmod(camera_x * 0.28, 270.0) - 60.0
 		var height := 110.0 + float((i * 71 + level_number * 17) % 170)
 		var building := Rect2(wx,horizon-height,190,height)
-		draw_rect(building, Color("#263b4c"))
-		draw_rect(Rect2(wx+8,horizon-height+8,174,height-8), Color("#2d4658"))
+		var building_color := Color("#263b4c") if section_id == 1 else (Color("#453b40") if section_id == 2 else Color("#40334e"))
+		draw_rect(building, building_color)
+		draw_rect(Rect2(wx+8,horizon-height+8,174,height-8), building_color.lightened(0.12))
 		for row in range(int(height / 28.0)):
 			for col in range(5):
 				var window_color := Color("#e6bd72") if (i*3+row+col+level_number)%4==0 else Color("#55758a")
 				draw_rect(Rect2(wx+18+col*32,horizon-height+20+row*28,12,13),window_color)
 		draw_rect(Rect2(wx,horizon-height,190,5),Color("#66869a"))
-	draw_rect(Rect2(0,FLOOR_Y,1280,114),Color("#263b36"))
-	draw_rect(Rect2(0,FLOOR_Y,1280,8),Color("#a6b87b"))
+	draw_rect(Rect2(0,FLOOR_Y,1280,114),Color("#263b36") if section_id == 1 else (Color("#393436") if section_id == 2 else Color("#393044")))
+	draw_rect(Rect2(0,FLOOR_Y,1280,8),Color("#a6b87b") if section_id == 1 else (Color("#c18b62") if section_id == 2 else Color("#9a86c0"))
 	for i in range(24):
 		var x := fposmod(i*82.0-camera_x,1280.0)
 		draw_line(Vector2(x,FLOOR_Y+14),Vector2(x-34,FLOOR_Y+114),Color("#43584b"),2)
@@ -472,15 +475,26 @@ func _draw_projectiles() -> void:
 func _draw_player() -> void:
 	var p := player - Vector2(camera_x,0)
 	var blink := invulnerable > 0 and int(Time.get_ticks_msec()/90)%2==0
-	var suit := Color("#ffffff") if blink else Color("#268bb9")
-	draw_ellipse(p+Vector2(0,26),Vector2(29,8),Color(0,0,0,0.34))
-	draw_circle(p,PLAYER_RADIUS,suit)
-	draw_rect(Rect2(p+Vector2(-19,-8),Vector2(38,30)),Color("#dceaf0"))
-	draw_rect(Rect2(p+Vector2(-17,7),Vector2(34,17)),Color("#173b54"))
-	draw_circle(p+Vector2(8,-9),5,Color("#f2d6ad"))
-	draw_line(p+Vector2(facing*9,-9),p+Vector2(facing*38,-9),Color("#f2c75c"),8)
+	var suit := Color("#ffffff") if blink else Color("#2789b5")
+	draw_ellipse(p+Vector2(0,27),Vector2(25,7),Color(0,0,0,0.34))
+	# Legs and boots
+	draw_line(p+Vector2(-9,12),p+Vector2(-15,31),Color("#172f43"),9)
+	draw_line(p+Vector2(9,12),p+Vector2(15,31),Color("#172f43"),9)
+	draw_line(p+Vector2(-15,31),p+Vector2(-5,32),Color("#d4dce0"),6)
+	draw_line(p+Vector2(15,31),p+Vector2(25,32),Color("#d4dce0"),6)
+	# Jacket, shoulders and arms
+	draw_colored_polygon(PackedVector2Array([p+Vector2(-17,-13),p+Vector2(17,-13),p+Vector2(19,15),p+Vector2(-19,15)]),suit)
+	draw_line(p+Vector2(-14,-8),p+Vector2(-27,9),Color("#173d58"),8)
+	draw_line(p+Vector2(14,-8),p+Vector2(26,-13),Color("#173d58"),8)
+	draw_rect(Rect2(p+Vector2(-10,-4),Vector2(20,5)),Color("#d6e5e9"))
+	# Head, hair/hood and face visor
+	draw_circle(p+Vector2(0,-25),16,Color("#202a34"))
+	draw_circle(p+Vector2(0,-23),12,Color("#b87958"))
+	draw_rect(Rect2(p+Vector2(-13,-29),Vector2(26,7)),Color("#172c3d"))
+	draw_rect(Rect2(p+Vector2(-9,-27),Vector2(18,3)),Color("#7ed4e5"))
+	draw_line(p+Vector2(facing*8,-10),p+Vector2(facing*38,-10),Color("#f2c75c"),7)
 	if armor > 0:
-		draw_arc(p,35,0,TAU,48,Color("#6de1ed"),3)
+		draw_arc(p,39,0,TAU,48,Color("#6de1ed"),3)
 
 func _draw_particles() -> void:
 	for particle in particles:
