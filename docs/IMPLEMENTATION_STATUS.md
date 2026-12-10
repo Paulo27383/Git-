@@ -8,6 +8,7 @@
 - Códigos secretos: Poder WYZEN, recuperação total, velocidade extrema, Mestre das munições e Finalizador.
 - Armadilhas de espinhos, laser, mina, barril explosivo e torreta; efeitos visuais e partículas.
 - Música ambiente e efeitos sonoros sintetizados offline.
+- Arte vetorial SVG integrada para protagonista, inimigos e chefe; ícone e splash screen próprios.
 - Controlos de teclado e áreas táteis multi-toque.
 - Cenário urbano em camadas com três paletas visuais para as secções e HUD de campanha.
 - Progresso e pontuação gravados localmente; moedas infinitas.
@@ -31,7 +32,7 @@ A execução GitHub Actions #11 do workflow **WYZEN KILLER - Godot validation** 
 Nota: esse resultado valida o commit indicado. As alterações visuais e documentação gravadas depois dele ainda aguardam nova execução automática.
 
 ## O que ainda não está ao nível de lançamento
-- Arte final realista 2.5D com sprites profissionais, animações completas e protagonista fiel à fotografia de referência.
+- Arte final realista 2.5D com animações profissionais e protagonista fiel à fotografia de referência; os SVG atuais são assets vetoriais originais de protótipo.
 - Cenários artísticos exclusivos por bioma; neste momento há ambientes desenhados proceduralmente e paletas diferentes.
 - Implementação final e balanceamento dos efeitos especiais de cada uma das 20 munições.
 - Testes de jogabilidade completos em todos os níveis e em Android físico.
