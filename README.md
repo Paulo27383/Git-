@@ -1,26 +1,50 @@
 # WYZEN KILLER
 
-Jogo de ação 2D para Android, com vista lateral, concebido para funcionar totalmente offline.
+Jogo de ação 2D lateral, offline, com Android como plataforma prioritária. Construído em Godot 4 / GDScript, sem serviços online e sem IA dentro do jogo.
 
-## Estado
+## Conteúdo de campanha
+- 20 níveis em 3 secções: Sobrevivência (1–7), Guerra (8–14) e Destruição (15–20).
+- Chefes nos níveis 7, 14 e 20.
+- Missões e objetivos definidos por nível em `data/campaign_levels.json`.
+- Dificuldade escalada com vida e velocidade dos inimigos.
 
-Protótipo inicial: movimentação lateral, salto, disparo, inimigos programados e controlos táteis.
+## Sistemas de jogo
+- 20 munições disponíveis desde o nível 1.
+- Três vidas por nível, checkpoints e invulnerabilidade temporária após dano.
+- Moedas infinitas.
+- Códigos de combinação offline.
+- Armadilhas com temporização, projéteis com efeitos, partículas e chefes.
+- Progresso gravado localmente em `user://wyzen_killer_save.json`.
+- Música ambiente sintetizada e efeitos sonoros gerados localmente.
 
-## Tecnologia
+## Controlos
+| Ação | Teclado | Ecrã tátil |
+|---|---|---|
+| Mover | A/D ou setas | ◀ / ▶ |
+| Saltar | Espaço / W | SALTO |
+| Disparar | J | FOGO |
+| Esquiva | K | ESQ |
+| Munição anterior/seguinte | Q / E | − / + |
+| Continuar ou repetir | Enter / R | — |
 
-- Godot 4
-- GDScript
-- Sem serviços online, contas, anúncios ou IA integrada no jogo
+## Códigos secretos
+- Poder WYZEN: esquerda, direita, esquerda, direita, fogo.
+- Recuperação total: cima, cima, baixo, baixo, salto.
+- Velocidade extrema: direita, direita, esquerda, esquerda, esquiva.
+- Mestre das munições: fogo, salto, fogo, salto, cima.
+- Finalizador: baixo, direita, baixo, direita, fogo.
 
 ## Abrir o projeto
+1. Instala Godot 4.3 ou compatível.
+2. Abre a pasta do repositório no Godot.
+3. Executa `scenes/main.tscn`.
 
-Abra a pasta do projeto no Godot 4. O ponto de entrada é `scenes/main.tscn`.
+## Testes
+O GitHub Actions valida o JSON da campanha, importa o projeto e executa testes de lógica:
+`godot --headless --path . --script tests/test_campaign.gd`.
 
-## Plano de conteúdo
+## Estado visual
+A cena gera um ambiente urbano em camadas, edifícios, iluminação de janelas, armadilhas, partículas, HUD e personagens desenhados por código. É uma melhoria do protótipo, mas ainda não equivale a arte final realista 2.5D com sprites de produção, animações cinematográficas ou cenários exclusivos pintados para cada bioma. O protagonista ainda precisa de arte final baseada na fotografia de referência.
 
-- 3 secções
-- 20 níveis com dificuldade crescente
-- 20 tipos de munição desbloqueados por progressão
-- Chefes no fim de cada secção
-
-Este repositório é independente dos outros projetos Wyzen.
+## APK Android Release
+O workflow `.github/workflows/android-release.yml` prepara uma exportação assinada. Para o executar, o proprietário tem de configurar no GitHub os segredos `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD` e `ANDROID_KEY_ALIAS`. Sem uma keystore válida não é possível produzir um APK Release assinado. Nunca coloques a keystore ou palavras-passe no repositório.
