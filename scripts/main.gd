@@ -114,7 +114,7 @@ func _build_level_hazards() -> void:
 		"mixed": trap_kind = "turret"
 	for i in range(4):
 		var x := 720.0 + i * 510.0
-		var kind := trap_kind if i % 2 == 0 else ["spikes", "laser", "mine", "barrel", "turret"][posmod(level_number + i, 5)]
+		var kind: String = trap_kind if i % 2 == 0 else str(["spikes", "laser", "mine", "barrel", "turret"][posmod(level_number + i, 5)])
 		hazards.append({"x":x,"kind":kind,"width":76.0,"timer":randf_range(0, 2.5),"active":true,"triggered":false})
 
 func _spawn_enemy(x: float, is_boss: bool) -> void:
@@ -297,7 +297,8 @@ func _update_enemies(delta: float) -> void:
 			foe.hp -= 4
 			foe.poison_tick = 0.7
 		foe.phase += delta * 2.0
-		var dx := player.x - foe.pos.x
+		var foe_pos: Vector2 = foe["pos"]
+		var dx: float = player.x - foe_pos.x
 		if absf(dx) > (105.0 if foe.boss else 62.0):
 			foe.pos.x += signf(dx) * float(foe.speed) * delta
 		else:
@@ -495,7 +496,7 @@ func _draw_enemies() -> void:
 		var boss: bool = foe.boss
 		var texture: Texture2D = BOSS_TEXTURE if boss else ENEMY_TEXTURE
 		var size := 0.48 if boss else 0.68
-		draw_ellipse(p+Vector2(0,28),Vector2(36,8),Color(0,0,0,0.34))
+		_draw_ellipse(p+Vector2(0,28),Vector2(36,8),Color(0,0,0,0.34))
 		draw_set_transform(p,0.0,Vector2(size,size))
 		draw_texture(texture,Vector2(-64,-64) if not boss else Vector2(-128,-128))
 		draw_set_transform(Vector2.ZERO)
@@ -516,7 +517,7 @@ func _draw_projectiles() -> void:
 func _draw_player() -> void:
 	var p := player - Vector2(camera_x,0)
 	var blink := invulnerable > 0 and int(Time.get_ticks_msec()/90)%2==0
-	draw_ellipse(p+Vector2(0,29),Vector2(25,7),Color(0,0,0,0.34))
+	_draw_ellipse(p+Vector2(0,29),Vector2(25,7),Color(0,0,0,0.34))
 	draw_set_transform(p,0.0,Vector2(facing*0.58,0.58))
 	draw_texture(HERO_TEXTURE,Vector2(-64,-64))
 	draw_set_transform(Vector2.ZERO)
