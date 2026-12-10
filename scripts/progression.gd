@@ -14,7 +14,8 @@ func complete_current_level() -> Dictionary:
 	return {
 		"completed_level": completed,
 		"next_level": next_level,
-		"ammo_unlocked": completed,
+		"ammo_unlocked": 20,
+		"all_ammo_available": true,
 		"section": section_for_level(completed),
 		"section_boss_defeated": completed in SECTION_ENDS,
 		"game_completed": completed == TOTAL_LEVELS
