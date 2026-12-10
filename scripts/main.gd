@@ -78,7 +78,9 @@ func _ready() -> void:
 	wallet = WalletScript.new()
 	audio_system = AudioScript.new()
 	local_multiplayer = LocalMultiplayerScript.new()
+	local_multiplayer.name = "LocalMultiplayer"
 	multiplayer_menu = MultiplayerMenuScript.new()
+	multiplayer_menu.name = "MultiplayerMenu"
 	multiplayer_menu.configure(local_multiplayer)
 	for node in [save_game, mission, weapons, lives, combos, wallet, audio_system, local_multiplayer, multiplayer_menu]:
 		add_child(node)
