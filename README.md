@@ -18,6 +18,14 @@ Jogo de ação 2D lateral, offline, com Android como plataforma prioritária. Co
 - Música ambiente sintetizada e efeitos sonoros gerados localmente.
 - Arte vetorial SVG original para protagonista, inimigo, chefe, ícone e ecrã inicial.
 
+## Jogar conectados (dois telefones)
+- A base de ligação local está em `scripts/local_multiplayer.gd`, usando ENet/UDP do Godot para uma sala com anfitrião e um telefone convidado.
+- O modo Wi-Fi destina-se a dois aparelhos na mesma rede local, sem servidor externo e sem dados móveis. O anfitrião cria a sala; o convidado liga-se ao endereço IPv4 local.
+- O convite tem um formato próprio `WYZENKILLER://join`, preparado para transportar anfitrião, porta, versão e código da sala num futuro QR.
+- **Ainda não está concluído como modo jogável:** falta ligar os estados dos dois personagens, sincronizar inimigos/tiros e apresentar a interface de sala no menu. A leitura e geração visual de QR também precisam de integração Android.
+- **Bluetooth:** não é fornecido diretamente pelo ENet. Exige um plugin Android nativo (Bluetooth) que implemente a camada de transporte. Não será apresentado como funcional antes de ser integrado e testado em dois aparelhos.
+- Para Android, a exportação tem de permitir comunicação de rede (permissão `INTERNET`). A documentação oficial do Godot descreve o ENet e a configuração de cliente/servidor: https://docs.godotengine.org/en/4.3/tutorials/networking/high_level_multiplayer.html.
+
 ## Controlos
 | Ação | Teclado | Ecrã tátil |
 |---|---|---|
