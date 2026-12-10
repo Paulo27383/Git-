@@ -1,0 +1,94 @@
+name: WYZEN KILLER - Android Release
+
+on:
+  workflow_dispatch:
+
+jobs:
+  android-release:
+    runs-on: ubuntu-latest
+    env:
+      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Require signing secrets
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          test -n "$KEYSTORE_B64" || (echo "Missing ANDROID_KEYSTORE_BASE64 secret" && exit 1)
+          test -n "$ANDROID_KEYSTORE_PASSWORD" || (echo "Missing ANDROID_KEYSTORE_PASSWORD secret" && exit 1)
+          test -n "$ANDROID_KEY_ALIAS" || (echo "Missing ANDROID_KEY_ALIAS secret" && exit 1)
+          echo "$KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/wyzen-release.keystore"
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+      - name: Install Android SDK packages
+        run: sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+      - name: Setup Godot
+        uses: chickensoft-games/setup-godot@v1
+        with:
+          version: 4.3.0
+          use-dotnet: false
+      - name: Install Android export template
+        run: godot --headless --editor --path . --install-android-build-template
+      - name: Create signed Android export preset
+        env:
+          KEYSTORE_PATH: ${{ runner.temp }}/wyzen-release.keystore
+        run: |
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          def q(value):
+              return '"' + value.replace('\\', '\\\\').replace('"', '\\"') + '"'
+          content = """[preset.0]
+          name="Android"
+          platform="Android"
+          runnable=true
+          dedicated_server=false
+          custom_features=""
+          export_filter="all_resources"
+          include_filter=""
+          exclude_filter=""
+          export_path="build/WYZEN-KILLER-Release.apk"
+          encryption_include_filters=""
+          encryption_exclude_filters=""
+          encrypt_pck=false
+          encrypt_directory=false
+
+          [preset.0.options]
+          custom_template/debug=""
+          custom_template/release=""
+          gradle_build/use_gradle_build=true
+          gradle_build/export_format=0
+          package/unique_name="com.wyzen.killer"
+          package/name="WYZEN KILLER"
+          package/signed=true
+          package/arm64-v8a=true
+          package/armeabi-v7a=false
+          screen/immersive_mode=true
+          """
+          content += "keystore/release=" + q(os.environ["KEYSTORE_PATH"]) + "\\n"
+          content += "keystore/release_user=" + q(os.environ["ANDROID_KEY_ALIAS"]) + "\\n"
+          content += "keystore/release_password=" + q(os.environ["ANDROID_KEYSTORE_PASSWORD"]) + "\\n"
+          Path("export_presets.cfg").write_text(content, encoding="utf-8")
+          PY
+      - name: Import project and run logic tests
+        run: |
+          godot --headless --editor --path . --quit
+          godot --headless --path . --script tests/test_campaign.gd
+      - name: Export signed APK
+        run: |
+          mkdir -p build
+          godot --headless --path . --export-release "Android" build/WYZEN-KILLER-Release.apk
+          test -s build/WYZEN-KILLER-Release.apk
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: WYZEN-KILLER-Android-Release
+          path: build/WYZEN-KILLER-Release.apk
+          if-no-files-found: error
