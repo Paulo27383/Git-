@@ -8,6 +8,9 @@ const LivesScript = preload("res://scripts/level_lives.gd")
 const ComboScript = preload("res://scripts/combo_codes.gd")
 const WalletScript = preload("res://scripts/infinite_wallet.gd")
 const AudioScript = preload("res://scripts/procedural_audio.gd")
+const HERO_TEXTURE: Texture2D = preload("res://assets/hero.svg")
+const ENEMY_TEXTURE: Texture2D = preload("res://assets/enemy.svg")
+const BOSS_TEXTURE: Texture2D = preload("res://assets/boss.svg")
 
 const VIEW := Vector2(1280, 720)
 const FLOOR_Y := 606.0
@@ -456,14 +459,18 @@ func _draw_enemies() -> void:
 	for foe in enemies:
 		var p: Vector2 = foe.pos - Vector2(camera_x,0)
 		var boss: bool = foe.boss
-		var body_color := Color("#9a4fc3") if boss else Color("#b84f4e")
-		if foe.flash > 0: body_color = Color.WHITE
-		draw_ellipse(p+Vector2(0,25),Vector2(32,8),Color(0,0,0,0.3))
-		draw_circle(p,48 if boss else 25,body_color)
-		draw_rect(Rect2(p+Vector2(-23,-7),Vector2(46,30)),body_color.darkened(0.16))
-		draw_circle(p+Vector2(8,-7),5,Color("#f8e6c4"))
-		draw_rect(Rect2(p+Vector2(-34,-66 if boss else -42),Vector2(68 if boss else 50,7)),Color("#342b35"))
-		draw_rect(Rect2(p+Vector2(-34,-66 if boss else -42),Vector2((68 if boss else 50)*clampf(float(foe.hp)/float(foe.max_hp),0,1),7)),Color("#f3cf67"))
+		var texture: Texture2D = BOSS_TEXTURE if boss else ENEMY_TEXTURE
+		var size := 0.48 if boss else 0.68
+		draw_ellipse(p+Vector2(0,28),Vector2(36,8),Color(0,0,0,0.34))
+		draw_set_transform(p,0.0,Vector2(size,size))
+		draw_texture(texture,Vector2(-64,-64) if not boss else Vector2(-128,-128))
+		draw_set_transform(Vector2.ZERO)
+		if foe.flash > 0:
+			draw_circle(p,55 if boss else 30,Color(1,1,1,0.18))
+		var bar_width := 86.0 if boss else 56.0
+		var bar_y := p.y - (75.0 if boss else 52.0)
+		draw_rect(Rect2(p.x-bar_width/2,bar_y,bar_width,8),Color("#342b35"))
+		draw_rect(Rect2(p.x-bar_width/2,bar_y,bar_width*clampf(float(foe.hp)/float(foe.max_hp),0,1),8),Color("#f3cf67"))
 
 func _draw_projectiles() -> void:
 	for b in projectiles:
@@ -475,26 +482,14 @@ func _draw_projectiles() -> void:
 func _draw_player() -> void:
 	var p := player - Vector2(camera_x,0)
 	var blink := invulnerable > 0 and int(Time.get_ticks_msec()/90)%2==0
-	var suit := Color("#ffffff") if blink else Color("#2789b5")
-	draw_ellipse(p+Vector2(0,27),Vector2(25,7),Color(0,0,0,0.34))
-	# Legs and boots
-	draw_line(p+Vector2(-9,12),p+Vector2(-15,31),Color("#172f43"),9)
-	draw_line(p+Vector2(9,12),p+Vector2(15,31),Color("#172f43"),9)
-	draw_line(p+Vector2(-15,31),p+Vector2(-5,32),Color("#d4dce0"),6)
-	draw_line(p+Vector2(15,31),p+Vector2(25,32),Color("#d4dce0"),6)
-	# Jacket, shoulders and arms
-	draw_colored_polygon(PackedVector2Array([p+Vector2(-17,-13),p+Vector2(17,-13),p+Vector2(19,15),p+Vector2(-19,15)]),suit)
-	draw_line(p+Vector2(-14,-8),p+Vector2(-27,9),Color("#173d58"),8)
-	draw_line(p+Vector2(14,-8),p+Vector2(26,-13),Color("#173d58"),8)
-	draw_rect(Rect2(p+Vector2(-10,-4),Vector2(20,5)),Color("#d6e5e9"))
-	# Head, hair/hood and face visor
-	draw_circle(p+Vector2(0,-25),16,Color("#202a34"))
-	draw_circle(p+Vector2(0,-23),12,Color("#b87958"))
-	draw_rect(Rect2(p+Vector2(-13,-29),Vector2(26,7)),Color("#172c3d"))
-	draw_rect(Rect2(p+Vector2(-9,-27),Vector2(18,3)),Color("#7ed4e5"))
-	draw_line(p+Vector2(facing*8,-10),p+Vector2(facing*38,-10),Color("#f2c75c"),7)
+	draw_ellipse(p+Vector2(0,29),Vector2(25,7),Color(0,0,0,0.34))
+	draw_set_transform(p,0.0,Vector2(facing*0.58,0.58))
+	draw_texture(HERO_TEXTURE,Vector2(-64,-64))
+	draw_set_transform(Vector2.ZERO)
+	if blink:
+		draw_circle(p,39,Color(1,1,1,0.12))
 	if armor > 0:
-		draw_arc(p,39,0,TAU,48,Color("#6de1ed"),3)
+		draw_arc(p,42,0,TAU,48,Color("#6de1ed"),3)
 
 func _draw_particles() -> void:
 	for particle in particles:
