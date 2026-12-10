@@ -10,6 +10,8 @@
 - [x] Armadilhas básicas e efeitos visuais.
 - [x] Controlos de teclado e zonas táteis.
 - [x] Áudio procedural offline.
+- [x] Sprites SVG originais para herói, inimigo e chefe.
+- [x] Ícone da aplicação e splash screen.
 - [x] Testes automáticos de campanha, arsenal, vidas e carteira.
 - [x] Workflow de validação Godot.
 - [x] Workflow de exportação Android Release condicionado a keystore.
@@ -21,7 +23,7 @@
 - [ ] Testar modo offline, áudio, gravação e controlos em Android físico.
 
 ## Qualidade e distribuição ainda pendentes
-- [ ] Criar sprites finais de personagem, inimigos e chefes; protagonista fiel à referência.
+- [ ] Substituir os SVG de protótipo por arte final de produção e criar protagonista fiel à referência.
 - [ ] Produzir animações e cenários finais exclusivos para os biomas.
 - [ ] Implementar e equilibrar todos os efeitos individuais de munição.
 - [ ] Adicionar ícone e splash screen finais.
