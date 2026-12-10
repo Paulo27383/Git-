@@ -73,10 +73,10 @@ jobs:
               "architectures/armeabi-v7a=false",
               "screen/immersive_mode=true",
           ]
-          content = "\\n".join(lines) + "\\n"
-          content += "keystore/release=" + q(os.environ["KEYSTORE_PATH"]) + "\\n"
-          content += "keystore/release_user=" + q(os.environ["ANDROID_KEY_ALIAS"]) + "\\n"
-          content += "keystore/release_password=" + q(os.environ["ANDROID_KEYSTORE_PASSWORD"]) + "\\n"
+          content = "\n".join(lines) + "\n"
+          content += "keystore/release=" + q(os.environ["KEYSTORE_PATH"]) + "\n"
+          content += "keystore/release_user=" + q(os.environ["ANDROID_KEY_ALIAS"]) + "\n"
+          content += "keystore/release_password=" + q(os.environ["ANDROID_KEYSTORE_PASSWORD"]) + "\n"
           Path("export_presets.cfg").write_text(content, encoding="utf-8")
           PY
       - name: Import project and run logic tests
