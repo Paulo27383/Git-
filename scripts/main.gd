@@ -306,6 +306,16 @@ func _update_enemies(delta: float) -> void:
 				_take_damage(20 if foe.boss else 10)
 				foe.attack = 0.82 if foe.boss else 1.15
 
+	for i in range(enemies.size() - 1, -1, -1):
+		if enemies[i].hp <= 0:
+			var was_boss: bool = enemies[i].boss
+			score += 1200 if was_boss else 150
+			if was_boss:
+				boss_defeated = true
+			else:
+				mission.register_defeat()
+			enemies.remove_at(i)
+
 func _update_hazards(delta: float) -> void:
 	for trap in hazards:
 		trap.timer = float(trap.timer) + delta
