@@ -113,7 +113,7 @@ func disconnect_session() -> void:
 func get_local_ipv4_addresses() -> PackedStringArray:
 	var found := PackedStringArray()
 	for address in IP.get_local_addresses():
-		if address.contains(".") and not address.begins_with("127.") and not address.begins_with("169.254."):
+		if address.contains(".") and address.is_valid_ip_address() and not address.begins_with("127.") and not address.begins_with("169.254."):
 			found.append(address)
 	return found
 
