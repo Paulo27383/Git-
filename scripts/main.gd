@@ -7,6 +7,7 @@ const WeaponScript = preload("res://scripts/weapon_controller.gd")
 const LivesScript = preload("res://scripts/level_lives.gd")
 const ComboScript = preload("res://scripts/combo_codes.gd")
 const WalletScript = preload("res://scripts/infinite_wallet.gd")
+const AudioScript = preload("res://scripts/procedural_audio.gd")
 
 const VIEW := Vector2(1280, 720)
 const FLOOR_Y := 606.0
@@ -20,6 +21,7 @@ var weapons: Node
 var lives: Node
 var combos: Node
 var wallet: Node
+var audio_system: Node
 
 var level_number := 1
 var level_data: Dictionary = {}
@@ -58,7 +60,8 @@ func _ready() -> void:
 	lives = LivesScript.new()
 	combos = ComboScript.new()
 	wallet = WalletScript.new()
-	for node in [save_game, mission, weapons, lives, combos, wallet]:
+	audio_system = AudioScript.new()
+	for node in [save_game, mission, weapons, lives, combos, wallet, audio_system]:
 		add_child(node)
 	combos.code_activated.connect(_on_code_activated)
 	mission.mission_completed.connect(_on_mission_completed)
@@ -201,6 +204,7 @@ func _just_action(name: String) -> bool:
 
 func _fire() -> void:
 	combos.register_input("FIRE")
+	audio_system.play_effect("shot")
 	var shots: Array = weapons.fire(player + Vector2(facing * 35.0, -9.0), Vector2(facing, 0))
 	for shot in shots:
 		projectiles.append(shot)
@@ -241,6 +245,7 @@ func _update_projectiles(delta: float) -> void:
 					if other != foe and other.pos.distance_to(foe.pos) < maxf(75.0, float(bullet.splash_radius)):
 						other.hp -= int(damage * 0.35)
 			_spawn_burst(pos, Color("#ffd166"), 9)
+			audio_system.play_effect("hit")
 			if foe.hp <= 0:
 				var was_boss: bool = foe.boss
 				score += 1200 if was_boss else 150
@@ -283,6 +288,7 @@ func _update_hazards(delta: float) -> void:
 				trap.triggered = true
 				_take_damage(26)
 				_spawn_burst(Vector2(float(trap.x), FLOOR_Y - 25), Color("#ff814a"), 20)
+				audio_system.play_effect("explosion")
 
 func _take_damage(amount: int) -> void:
 	if invulnerable > 0.0 or failed:
@@ -322,6 +328,7 @@ func _on_mission_completed() -> void:
 
 func _finish_level() -> void:
 	completed = true
+	audio_system.play_effect("pickup")
 	save_game.complete_level(level_number, score)
 	if level_number == 20:
 		save_game.data["campaign_completed"] = true
