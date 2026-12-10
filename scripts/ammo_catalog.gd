@@ -1,6 +1,7 @@
 extends Node
 class_name AmmoCatalog
 
+# Decisão confirmada: todas as munições disponíveis desde o nível 1.
 const AMMO: Array[Dictionary] = [
 	{"id":"normal","name":"Normal","damage":20},
 	{"id":"fast","name":"Rápida","damage":16},
@@ -24,11 +25,18 @@ const AMMO: Array[Dictionary] = [
 	{"id":"supreme","name":"Suprema","damage":60}
 ]
 
-static func unlocked_for_level(level_completed: int) -> Array[Dictionary]:
-	var unlocked: Array[Dictionary] = []
-	for i in range(clampi(level_completed, 0, AMMO.size())):
-		unlocked.append(AMMO[i])
-	return unlocked
+static func unlocked_for_level(_ level: int) -> Array[Dictionary]:
+	return AMMO.duplicate(true)
 
-static func ammo_for_level(level_completed: int) -> Dictionary:
-	return AMMO[clampi(level_completed - 1, 0, AMMO.size() - 1)]
+static func all_ammo() -> Array[Dictionary]:
+	return AMMO.duplicate(true)
+
+static func ammo_for_level(_ level: int) -> Dictionary:
+	# Compatibilidade: a munição normal é a seleção inicial padrão.
+	return AMMO[0]
+
+static func get_ammo_by_id(ammo_id: String) -> Dictionary:
+	for ammo in AMMO:
+		if ammo["id"] == ammo_id:
+			return ammo
+	return AMMO[0]
