@@ -52,3 +52,13 @@ O mundo deve parecer vivo, acolhedor, colorido e convincente — nunca uma cidad
 
 ## Honestidade sobre o estado
 Esta é a direção artística aprovada, não prova de que os cenários finais já estejam produzidos. A arte, sprites, animações, efeitos e otimização precisam de ser criados e testados antes de declarar qualidade final.
+
+
+## Plano de produção visual — implementação
+- Produzir sprites e cenários em camadas, com origem 2.5D e iluminação baked/real-time leve.
+- Protagonista: modelo/sprite lateral de alta definição, atlas de animação separado por ações e estados; não ampliar um sprite pequeno para simular detalhe.
+- Cenários: tiles modulares e props individuais em resolução nativa adequada a ecrãs Full HD; parallax em pelo menos três planos.
+- Materiais: mapas/texturas leves e consistentes, sem ruído excessivo; reflexos e emissivos usados seletivamente.
+- Animação: transições suaves, antecipação e recuperação dos movimentos, partículas curtas e legíveis.
+- Pipeline: criar assets, importar no Godot, configurar filtros e compressão, montar cena de teste, capturar imagem em resolução-alvo, medir FPS/memória e rever no Android.
+- Não aprovar arte apenas por mockups ou referências externas: a aprovação exige captura do jogo executado.
