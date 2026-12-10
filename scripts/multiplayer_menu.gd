@@ -127,7 +127,7 @@ func _join_room() -> void:
 func _copy_invite() -> void:
 	if manager == null:
 		return
-	var text_to_copy := "WYZENKILLER://join?v=%d&host=%s&port=%d&code=%s" % [1, manager.host_address, manager.DEFAULT_PORT, manager.invite_code]
+	var text_to_copy := "WYZENKILLER://join?v=%d&host=%s&port=%d&code=%s" % [1, manager.host_address, 24567, manager.invite_code]
 	if not manager.host_address.is_empty():
 		DisplayServer.clipboard_set(text_to_copy)
 		status_label.text = "Convite copiado. Envia-o ao outro jogador."
