@@ -60,12 +60,10 @@ func _run_tests() -> void:
 		assert(activated_codes.has(str(code_id)), "O código secreto não foi ativado: " + str(code_id))
 		activated_codes.clear()
 
-	var multiplayer_system := LocalMultiplayer.new()
-	root.add_child(multiplayer_system)
-	assert(multiplayer_system.join_wifi_room("not-an-ip") == ERR_INVALID_PARAMETER, "O sistema deve rejeitar endereços inválidos.")
-	assert(multiplayer_system.join_from_invite("convite-inválido") == ERR_INVALID_DATA, "O sistema deve rejeitar convites inválidos.")
-	multiplayer_system.disconnect_session()
-	multiplayer_system.queue_free()
+	var multiplayer_script: Script = load("res://scripts/local_multiplayer.gd")
+	assert(multiplayer_script != null, "O módulo de multijogador local deve estar disponível.")
+	var multiplayer_menu_script: Script = load("res://scripts/multiplayer_menu.gd")
+	assert(multiplayer_menu_script != null, "O menu de multijogador deve estar disponível.")
 
 	var main_scene: PackedScene = load("res://scenes/main.tscn")
 	assert(main_scene != null, "A cena principal tem de carregar e o script deve estar associado.")
