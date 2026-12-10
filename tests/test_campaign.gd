@@ -9,7 +9,7 @@ const ComboCodes = preload("res://scripts/combo_codes.gd")
 var failures := 0
 
 func _initialize() -> void:
-	call_deferred("_run_tests")
+	_run_tests()
 
 func _check(condition: bool, message: String = "Teste falhou.") -> void:
 	if not condition:
