@@ -1,21 +1,33 @@
 # WYZEN KILLER — preparação de lançamento
 
-## Conteúdo
-- [x] Catálogo estruturado de 20 níveis e três secções.
-- [x] Missões e objetivos individuais registados por nível.
-- [x] Chefes definidos nos níveis 7, 14 e 20.
-- [x] Persistência local inicial e carteira infinita.
-- [x] Base reutilizável para armadilhas com estados temporizados.
+## Sistemas implementados
+- [x] Catálogo dos 20 níveis e três secções.
+- [x] Missões, objetivos e chefes nos níveis 7, 14 e 20.
+- [x] Cena principal integrada com progressão, gravação, arsenal e vidas.
+- [x] 20 munições disponíveis desde o nível 1.
+- [x] Moedas infinitas.
+- [x] Códigos secretos e finalizador.
+- [x] Armadilhas básicas e efeitos visuais.
+- [x] Controlos de teclado e zonas táteis.
+- [x] Áudio procedural offline.
+- [x] Testes automáticos de campanha, arsenal, vidas e carteira.
+- [x] Workflow de validação Godot.
+- [x] Workflow de exportação Android Release condicionado a keystore.
 
-## Antes de gerar o APK Release
-- [ ] Validar todos os scripts com Godot 4.x headless.
-- [ ] Integrar o catálogo e o estado de missão na cena jogável.
-- [ ] Construir os cenários e sprites finais; o protótipo geométrico não é arte final.
-- [ ] Implementar e testar cada tipo de armadilha na campanha.
-- [ ] Integrar controlos táteis multi-toque e opções de acessibilidade.
-- [ ] Criar ícone, splash screen, export preset Android e identificador de pacote definitivo.
-- [ ] Configurar keystore de assinatura Release em segredo seguro do GitHub; nunca guardar passwords ou keystore no repositório.
-- [ ] Exportar APK Release, instalar num Android físico e testar modo avião, gravação e os 20 níveis.
+## Validação
+- [x] GitHub Actions #11 passou no commit `8d310b37e7679345a36e38f4f567ebecb7329907`.
+- [ ] Repetir validação automática após as últimas alterações visuais.
+- [ ] Testar 20 níveis de ponta a ponta e corrigir bugs de equilíbrio.
+- [ ] Testar modo offline, áudio, gravação e controlos em Android físico.
 
-## Estado
-A campanha está catalogada, mas não se declara que os 20 níveis estejam ainda jogáveis. A arte final 2.5D, áudio, integração total e APK assinado continuam pendentes de produção e validação. Um build de validação não substitui o APK Release.
+## Qualidade e distribuição ainda pendentes
+- [ ] Criar sprites finais de personagem, inimigos e chefes; protagonista fiel à referência.
+- [ ] Produzir animações e cenários finais exclusivos para os biomas.
+- [ ] Implementar e equilibrar todos os efeitos individuais de munição.
+- [ ] Adicionar ícone e splash screen finais.
+- [ ] Configurar os segredos `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD` e `ANDROID_KEY_ALIAS` nas definições do repositório.
+- [ ] Executar o workflow manual `WYZEN KILLER - Android Release`.
+- [ ] Instalar e validar o APK assinado num telefone Android.
+
+## Aviso
+O sucesso do workflow #11 é validação de projeto e testes de lógica no commit indicado; não é uma validação de todos os níveis, nem um APK Android. Não declarar o jogo pronto para lançamento até concluir os testes e a exportação assinada.
