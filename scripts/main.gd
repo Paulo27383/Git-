@@ -95,6 +95,12 @@ func _ready() -> void:
 	_start_level()
 
 func _start_level() -> void:
+	remote_health = 100
+	remote_lives = 3
+	remote_player_position = Vector2(230, FLOOR_Y - PLAYER_RADIUS)
+	remote_player_velocity = Vector2.ZERO
+	remote_input.clear()
+	remote_jump_latched = false
 	level_data = campaign.get_level(level_number)
 	if level_data.is_empty():
 		level_number = 1
@@ -154,10 +160,10 @@ func _spawn_enemy(x: float, is_boss: bool) -> void:
 	})
 
 func _process(delta: float) -> void:
+	_network_tick(delta)
 	if completed or failed:
 		queue_redraw()
 		return
-	_network_tick(delta)
 	invulnerable = maxf(0.0, invulnerable - delta)
 	power_timer = maxf(0.0, power_timer - delta)
 	speed_timer = maxf(0.0, speed_timer - delta)
@@ -187,6 +193,8 @@ func _network_tick(delta: float) -> void:
 			network_snapshot_timer = 0.05
 			local_multiplayer.send_host_snapshot({
 				"level": level_number,
+				"completed": completed,
+				"failed": failed,
 				"host_pos": player,
 				"guest_pos": remote_player_position,
 				"host_facing": facing,
@@ -236,8 +244,12 @@ func _on_guest_input_received(input_state: Dictionary) -> void:
 	remote_input = input_state
 
 func _on_host_snapshot_received(snapshot: Dictionary) -> void:
-	if int(snapshot.get("level", level_number)) != level_number:
-		return
+	var incoming_level := int(snapshot.get("level", level_number))
+	if incoming_level != level_number:
+		level_number = clampi(incoming_level, 1, 20)
+		_start_level()
+	completed = bool(snapshot.get("completed", completed))
+	failed = bool(snapshot.get("failed", failed))
 	player = snapshot.get("guest_pos", player)
 	remote_player_position = snapshot.get("host_pos", remote_player_position)
 	facing = float(snapshot.get("guest_facing", facing))
