@@ -6,6 +6,7 @@ const Lives = preload("res://scripts/level_lives.gd")
 const Wallet = preload("res://scripts/infinite_wallet.gd")
 const AmmoCatalog = preload("res://scripts/ammo_catalog.gd")
 const ComboCodes = preload("res://scripts/combo_codes.gd")
+const LocalMultiplayer = preload("res://scripts/local_multiplayer.gd")
 
 func _initialize() -> void:
 	call_deferred("_run_tests")
@@ -59,6 +60,13 @@ func _run_tests() -> void:
 		assert(activated_codes.has(str(code_id)), "O código secreto não foi ativado: " + str(code_id))
 		activated_codes.clear()
 
+	var multiplayer_system := LocalMultiplayer.new()
+	root.add_child(multiplayer_system)
+	assert(multiplayer_system.join_wifi_room("not-an-ip") == ERR_INVALID_PARAMETER, "O sistema deve rejeitar endereços inválidos.")
+	assert(multiplayer_system.join_from_invite("convite-inválido") == ERR_INVALID_DATA, "O sistema deve rejeitar convites inválidos.")
+	multiplayer_system.disconnect_session()
+	multiplayer_system.queue_free()
+
 	var main_scene: PackedScene = load("res://scenes/main.tscn")
 	assert(main_scene != null, "A cena principal tem de carregar.")
 	var instance := main_scene.instantiate()
@@ -66,5 +74,5 @@ func _run_tests() -> void:
 	await process_frame
 	assert(instance.level_number >= 1 and instance.level_number <= 20, "A cena principal deve iniciar num nível válido.")
 	instance.queue_free()
-	print("WYZEN KILLER: testes de campanha, armas, munições, vidas, carteira, códigos secretos e cena principal passaram.")
+	print("WYZEN KILLER: testes de campanha, armas, munições, vidas, carteira, códigos secretos, rede local e cena principal passaram.")
 	quit(0)
